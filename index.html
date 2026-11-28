@@ -3701,18 +3701,18 @@
     const pulse = 0.5 + 0.5 * Math.sin(tk * 0.12);
     const activeRoomsCount = getActivePublicRooms().length;
     g.fillStyle = 'rgba(0, 255, 136, 0.12)';
-    g.fillRect(60, 12, 360, 22);
+    g.fillRect(24, 12, 386, 22);
     g.strokeStyle = '#0f88';
     g.lineWidth = 1.5;
-    g.strokeRect(60, 12, 360, 22);
+    g.strokeRect(24, 12, 386, 22);
     g.fillStyle = `rgba(0, 255, 136, ${(0.5 + pulse * 0.5).toFixed(2)})`;
     g.beginPath();
-    g.arc(76, 23, 4.5, 0, 7);
+    g.arc(38, 23, 4.5, 0, 7);
     g.fill();
     const statusBanner = activeRoomsCount > 0
       ? `${onlineCount} EN LIGNE • ${activeRoomsCount} SALON${activeRoomsCount > 1 ? 'S' : ''} DISPO`
       : `${onlineCount} ${onlineCount > 1 ? 'JOUEURS EN LIGNE' : 'JOUEUR EN LIGNE'}`;
-    txt(statusBanner, 248, 27, 7, '#0f8', 'center', false);
+    txt(statusBanner, 224, 27, 6.8, '#0f8', 'center', false);
 
     const y = Math.sin(tk / 20) * 3.5;
     txt('NOL', W / 2, 90 + y, 50, '#0ff', 'center', true);
@@ -3788,7 +3788,7 @@
     txt('SELECTIONNER BOULE', selBtnX + 58, selBtnY + 21, 7.8, ballMenuOpen ? '#05010f' : '#0f8', 'left', false);
     txt(activeSkin.name + (ballMenuOpen ? ' ▲' : ' ▼'), selBtnX + 58, selBtnY + 40, 6.8, ballMenuOpen ? '#05010f' : '#fff', 'left', false);
 
-    btn(402, 12, 68, 26, LANG_TAG[LANG], false, () => { setLang(); }, 8, '#f0f');
+    btn(418, 12, 42, 22, LANG_TAG[LANG], false, () => { setLang(); }, 7, '#f0f');
 
     const mainLabel = playType === 'online' ? 'SALONS EN LIGNE' : 'JOUER';
     btn(90, 448, 300, 44, mainLabel, !ballMenuOpen && Math.floor(tk / 28) % 2 === 0, () => {
