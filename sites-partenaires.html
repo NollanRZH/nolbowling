@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover">
+<meta name="theme-color" content="#04010c">
+<title>NolBowling - Sites Partenaires</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: #04010c;
+    color: #f4f4f8;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+  .arcade-font {
+    font-family: 'Press Start 2P', monospace;
+  }
+
+  /* Scanlines CRT légères façon NolBowling */
+  .crt-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+    background:
+      radial-gradient(circle at center, transparent 68%, rgba(0, 0, 0, 0.36) 100%),
+      repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.11) 0 1px, transparent 1px 3px);
+  }
+
+  /* Arrière-plan OathNet fidèle à la capture */
+  .oathnet-bg {
+    background-color: #06040d;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% 95%, rgba(139, 92, 246, 0.36) 0%, rgba(88, 28, 135, 0.14) 45%, transparent 75%),
+      radial-gradient(circle at 75% 32%, rgba(124, 58, 237, 0.22) 0%, transparent 50%),
+      radial-gradient(rgba(167, 139, 250, 0.22) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 14px 14px;
+  }
+
+  /* Onde lumineuse incurvée en bas de la fenêtre OathNet */
+  .oathnet-horizon {
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    bottom: -48px;
+    height: 110px;
+    border-radius: 50%;
+    border-top: 2px solid rgba(167, 139, 250, 0.55);
+    box-shadow: 0 -12px 42px rgba(139, 92, 246, 0.45), inset 0 10px 30px rgba(139, 92, 246, 0.28);
+    pointer-events: none;
+  }
+
+  /* Animation orbitale autour du bouclier OathNet */
+  @keyframes orbitPulse {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-6px) scale(1.015); }
+  }
+  .oathnet-shield-float {
+    animation: orbitPulse 5s ease-in-out infinite;
+  }
+
+  /* Transition fluide entre OathNet (Cyber) et CoraLens (Cinéma / Production) */
+  .partner-transition-beam {
+    position: relative;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .partner-transition-beam::before {
+    content: '';
+    position: absolute;
+    width: 2px;
+    height: 100%;
+    background: linear-gradient(180deg, #8b5cf6 0%, #00ffff 50%, #ff8c42 100%);
+    box-shadow: 0 0 18px rgba(0, 255, 255, 0.65);
+  }
+  @keyframes flowDown {
+    0% { transform: translateY(-48px); opacity: 0; }
+    50% { opacity: 1; }
+    100% { transform: translateY(48px); opacity: 0; }
+  }
+  .beam-spark {
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    background: #fff;
+    box-shadow: 0 0 14px #00ffff, 0 0 26px #ff8c42;
+    animation: flowDown 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  /* Apparition progressive au défilement */
+  .reveal-card {
+    opacity: 0;
+    transform: translateY(34px) scale(0.985);
+    transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .reveal-card.is-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  /* Arrière-plan CoraLens Production fidèle à la capture */
+  .coralens-hero-bg {
+    background:
+      linear-gradient(90deg, rgba(16, 17, 19, 0.92) 0%, rgba(18, 20, 22, 0.72) 52%, rgba(20, 24, 22, 0.55) 100%),
+      radial-gradient(circle at 75% 35%, rgba(74, 93, 78, 0.45) 0%, transparent 55%),
+      linear-gradient(180deg, #272b28 0%, #191c1a 60%, #111312 100%);
+  }
+  .coralens-gradient-text {
+    background: linear-gradient(90deg, #ffb703 0%, #fb8500 50%, #ef4444 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .coralens-btn-outline {
+    position: relative;
+    border-radius: 9999px;
+    background: linear-gradient(#161819, #161819) padding-box,
+                linear-gradient(90deg, #ffb703, #ef4444) border-box;
+    border: 1.5px solid transparent;
+  }
+  @keyframes bounceSoft {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(4px); }
+  }
+  .chevron-bounce {
+    animation: bounceSoft 2s ease-in-out infinite;
+  }
+</style>
+</head>
+<body class="antialiased selection:bg-fuchsia-500 selection:text-white">
+<div class="crt-overlay"></div>
+
+<!-- Barre supérieure sticky : Retour au jeu + Sélecteur de langue synchronisé -->
+<header class="sticky top-0 z-40 border-b border-fuchsia-500/40 bg-[#07021a]/90 backdrop-blur-md">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+    <a href="index.html"
+       class="arcade-font inline-flex items-center gap-2.5 rounded-lg border-2 border-cyan-400 bg-cyan-400/10 px-3.5 py-2.5 text-[10px] text-cyan-300 shadow-[0_0_16px_rgba(0,255,255,0.25)] transition hover:bg-cyan-400 hover:text-[#05010f] sm:text-xs">
+      <span>◄</span>
+      <span data-i18n="backToGame">RETOUR AU JEU</span>
+    </a>
+
+    <div class="hidden text-center md:block">
+      <span class="arcade-font text-xs tracking-wider text-fuchsia-400 drop-shadow-[0_0_8px_rgba(255,0,255,0.6)]" data-i18n="pageTitle">SITES PARTENAIRES</span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="langBtn" type="button"
+              class="arcade-font rounded-lg border-2 border-fuchsia-500 bg-fuchsia-500/15 px-3 py-2 text-[10px] text-fuchsia-300 shadow-[0_0_14px_rgba(255,0,255,0.25)] transition hover:bg-fuchsia-500 hover:text-[#05010f] sm:text-xs"
+              aria-label="Changer de langue">
+        FR
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="relative z-10 mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+
+  <!-- En-tête Arcade -->
+  <div class="mb-10 text-center">
+    <p class="arcade-font mb-3 text-[10px] tracking-widest text-yellow-300 sm:text-xs" data-i18n="arcadeSubtitle">NOLBOWLING • RESEAU & CREATIONS</p>
+    <h1 class="arcade-font text-xl leading-relaxed text-cyan-300 drop-shadow-[0_0_14px_rgba(0,255,255,0.5)] sm:text-3xl" data-i18n="mainHeading">
+      SITES PARTENAIRES
+    </h1>
+  </div>
+
+  <!-- =====================================================================
+       PARTENAIRE #1 (TOP) : OATHNET (https://oathnet.org/)
+       Reproduction fidèle de l'interface OathNet + Présentation complète
+       ===================================================================== -->
+  <section class="reveal-card is-visible overflow-hidden rounded-2xl border-2 border-violet-500/60 bg-[#070510] shadow-[0_0_50px_rgba(123,77,255,0.25)]">
+
+    <!-- Fenêtre type navigateur / Interface OathNet -->
+    <div class="oathnet-bg relative overflow-hidden px-4 pb-16 pt-5 sm:px-8 sm:pb-20 sm:pt-7">
+
+      <!-- Barre de navigation intérieure style OathNet -->
+      <div class="mx-auto mb-10 flex max-w-4xl flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0d0b14]/90 px-4 py-2.5 backdrop-blur-md">
+        <div class="flex items-center gap-2.5">
+          <!-- Logo bouclier OathNet -->
+          <svg class="h-6 w-6" viewBox="0 0 40 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 2L36 10V22C36 31.5 29.2 38.8 20 42C10.8 38.8 4 31.5 4 22V10L20 2Z" fill="#181526" stroke="#a78bfa" stroke-width="2.5"/>
+            <path d="M20 2L4 10V22C4 31.5 10.8 38.8 20 42V26L24 22L20 18V2Z" fill="#7c3aed"/>
+            <path d="M20 2V18L24 22L20 26V42" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="12" cy="17" r="1.8" fill="#fff"/>
+            <circle cx="11" cy="23" r="1.8" fill="#fff"/>
+            <path d="M29 14L24 19M33 23L27 24L24 28" stroke="#c4b5fd" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span class="text-sm font-bold tracking-tight text-white">OathNet</span>
+          <span class="rounded-full border border-violet-400/40 bg-violet-500/15 px-2 py-0.5 text-[10px] font-semibold text-violet-300" data-i18n="topPartnerBadge">TOP PARTENAIRE</span>
+        </div>
+
+        <div class="hidden items-center gap-6 text-xs font-medium text-zinc-400 sm:flex">
+          <span class="border-b-2 border-white pb-1 text-white" data-i18n="oathNavHome">Accueil</span>
+          <span data-i18n="oathNavPricing">Tarifs</span>
+          <span>API</span>
+          <span data-i18n="oathNavContact">Contact</span>
+        </div>
+
+        <a href="https://oathnet.org/" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-violet-200">
+          <span data-i18n="visitOathNet">Visiter oathnet.org</span>
+          <span>↗</span>
+        </a>
+      </div>
+
+      <!-- Hero OathNet : Texte à gauche + Bouclier matriciel & compteurs à droite -->
+      <div class="mx-auto grid max-w-4xl grid-cols-1 items-center gap-8 lg:grid-cols-12">
+
+        <!-- Colonne gauche -->
+        <div class="lg:col-span-6">
+          <h2 class="text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
+            <span data-i18n="oathHeroTitle1">Vérifier vos comptes avec</span>
+            <span class="text-violet-400"> OathNet</span>
+          </h2>
+          <p class="mt-3.5 text-sm leading-relaxed text-zinc-400 sm:text-base" data-i18n="oathHeroDesc">
+            Vérifiez si des données exposées sont associées à une adresse e-mail, à un nom d'utilisateur ou à un domaine.
+          </p>
+        </div>
+
+        <!-- Colonne droite : Visuel bouclier pointillé & métriques -->
+        <div class="relative flex flex-col items-center justify-center lg:col-span-6">
+          <!-- Badge haut gauche -->
+          <div class="mb-3 flex w-full items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 rounded-xl border border-white/10 bg-[#120f1d]/90 px-3 py-1.5 backdrop-blur-sm">
+              <span class="flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-[11px] font-bold text-white">GH</span>
+              <div>
+                <div class="font-semibold text-zinc-200">18 642 <span class="font-normal text-zinc-400" data-i18n="oathExposedUsers">utilisateurs exposés</span></div>
+                <div class="text-[10px] font-medium text-rose-400">164 <span data-i18n="oathExposedEmp">employés exposés</span></div>
+              </div>
+            </div>
+
+            <div class="text-right">
+              <div class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">15 Md</div>
+              <div class="flex items-center justify-end gap-1.5 text-[11px] text-zinc-400">
+                <span data-i18n="oathIndexed">enregistrements indexés</span>
+                <span class="inline-flex items-center gap-1 font-medium text-emerald-400">
+                  <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                  <span data-i18n="oathLive">En direct</span>
+                </span>
+              </div>
+              <div class="text-[10px] text-violet-300">+61,6 M / 7 jours</div>
+            </div>
+          </div>
+
+          <!-- Bouclier central pointillé + orbites SVG -->
+          <div class="oathnet-shield-float relative my-1 flex items-center justify-center">
+            <svg class="h-44 w-72 sm:h-48 sm:w-80" viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Orbites elliptiques -->
+              <ellipse cx="160" cy="100" rx="135" ry="38" transform="rotate(-12 160 100)" stroke="rgba(167,139,250,0.32)" stroke-width="1.2" stroke-dasharray="3 4"/>
+              <ellipse cx="160" cy="100" rx="125" ry="34" transform="rotate(16 160 100)" stroke="rgba(196,181,253,0.28)" stroke-width="1.2" stroke-dasharray="2 5"/>
+              <!-- Points lumineux sur orbite -->
+              <circle cx="52" cy="74" r="3.5" fill="#c4b5fd"/>
+              <circle cx="272" cy="84" r="3.5" fill="#a78bfa"/>
+              <circle cx="226" cy="142" r="2.8" fill="#e9d5ff"/>
+
+              <!-- Bouclier central style pixel/grille OathNet -->
+              <path d="M160 22L218 48V98C218 136 193 165 160 178C127 165 102 136 102 98V48L160 22Z"
+                    fill="rgba(139,92,246,0.14)" stroke="#c4b5fd" stroke-width="3" stroke-dasharray="4 3"/>
+              <path d="M160 32L208 54V97C208 129 187 154 160 166C133 154 112 129 112 97V54L160 32Z"
+                    fill="rgba(124,58,237,0.24)" stroke="#e9d5ff" stroke-width="1.8" stroke-dasharray="2 3"/>
+
+              <!-- Ligne centrale brisée -->
+              <path d="M160 24V82L173 96L160 110V176" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- Circuits gauche -->
+              <path d="M114 78H138M112 98H144M116 118H138" stroke="#e9d5ff" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="141" cy="78" r="3.5" fill="#090612" stroke="#ffffff" stroke-width="2"/>
+              <circle cx="147" cy="98" r="3.5" fill="#090612" stroke="#ffffff" stroke-width="2"/>
+              <circle cx="141" cy="118" r="3.5" fill="#090612" stroke="#ffffff" stroke-width="2"/>
+
+              <!-- Fissures droite -->
+              <path d="M196 62L176 82M206 96L184 98L172 114" stroke="#e9d5ff" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <div class="text-center">
+            <div class="text-2xl font-extrabold text-white">277,3 k</div>
+            <div class="text-[11px] text-zinc-400" data-i18n="oathTrusted">utilisateurs de confiance</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barre de recherche interactive simulée façon OathNet -->
+      <div class="mx-auto mt-8 max-w-xl">
+        <div class="flex items-center justify-between gap-2 rounded-full border border-white/15 bg-[#12101c]/95 p-1.5 pl-4 shadow-[0_10px_35px_rgba(0,0,0,0.65)]">
+          <div class="flex items-center gap-3 overflow-hidden">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-violet-300">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/>
+              </svg>
+            </span>
+            <span class="truncate text-xs text-zinc-500 sm:text-sm">Ex. : alex@example.org</span>
+          </div>
+          <a href="https://oathnet.org/" target="_blank" rel="noopener noreferrer"
+             class="shrink-0 rounded-full bg-white px-4 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-violet-200">
+            <span data-i18n="oathSearchBtn">Rechercher</span> →
+          </a>
+        </div>
+
+        <!-- Barre d'options inférieure style OathNet -->
+        <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#0e0c17]/90 px-3 py-2 text-[11px] text-zinc-400">
+          <div class="flex items-center gap-1.5">
+            <span class="rounded-full bg-white px-3 py-1 font-semibold text-zinc-950" data-i18n="oathAuto">Automatique</span>
+            <span class="px-2.5 py-1 text-zinc-400" data-i18n="oathManual">Manuel</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-zinc-300" data-i18n="oathBatch">Recherche par lot</span>
+            <span class="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-zinc-300">Scanner</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="oathnet-horizon"></div>
+    </div>
+
+    <!-- Documentation & Capacités OathNet (fournies par l'utilisateur, traduites FR/EN/MX) -->
+    <div class="border-t border-violet-500/30 bg-[#090714] px-5 py-8 sm:px-8 sm:py-10">
+      <div class="mx-auto max-w-4xl">
+        <div class="mb-8 flex flex-col justify-between gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-end">
+          <div>
+            <span class="inline-block rounded-md border border-violet-400/30 bg-violet-500/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-violet-300">
+              Data Intelligence & OSINT API
+            </span>
+            <h3 class="mt-2 text-2xl font-bold text-white sm:text-3xl" data-i18n="oathWelcomeTitle">
+              Bienvenue sur OathNet
+            </h3>
+            <p class="mt-1.5 text-sm text-zinc-400" data-i18n="oathWelcomeSub">
+              Découvrez la plateforme de renseignement sur les données d’OathNet et ce que vous pouvez construire avec notre API.
+            </p>
+          </div>
+          <a href="https://oathnet.org/" target="_blank" rel="noopener noreferrer"
+             class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-violet-400/50 bg-violet-600/20 px-5 py-3 text-xs font-bold uppercase tracking-wider text-violet-200 transition hover:bg-violet-500 hover:text-white">
+            <span data-i18n="oathOpenSite">Accéder à OathNet</span>
+            <span>↗</span>
+          </a>
+        </div>
+
+        <!-- Qu'est-ce qu'OathNet ? -->
+        <div class="mb-8 rounded-xl border border-white/10 bg-white/[0.03] p-5 sm:p-6">
+          <h4 class="text-lg font-bold text-violet-300" data-i18n="oathWhatTitle">Qu’est-ce qu’OathNet ?</h4>
+          <p class="mt-2 text-sm leading-relaxed text-zinc-300" data-i18n="oathWhatDesc">
+            OathNet est une plateforme de renseignement sur les données offrant un accès programmatique aux bases de fuites de données, journaux de stealers, fichiers de victimes et enrichissement OSINT. Les équipes utilisent l’API pour :
+          </p>
+          <ul class="mt-4 grid grid-cols-1 gap-2.5 text-sm text-zinc-300 sm:grid-cols-2">
+            <li class="flex items-start gap-2.5 rounded-lg border border-white/5 bg-black/25 p-3">
+              <span class="mt-0.5 text-violet-400">◆</span>
+              <span data-i18n="oathUse1">Détecter les identifiants compromis avant qu’ils ne soient exploités</span>
+            </li>
+            <li class="flex items-start gap-2.5 rounded-lg border border-white/5 bg-black/25 p-3">
+              <span class="mt-0.5 text-violet-400">◆</span>
+              <span data-i18n="oathUse2">Enquêter sur les incidents grâce au contexte des fuites et des stealers</span>
+            </li>
+            <li class="flex items-start gap-2.5 rounded-lg border border-white/5 bg-black/25 p-3">
+              <span class="mt-0.5 text-violet-400">◆</span>
+              <span data-i18n="oathUse3">Surveiller les nouvelles expositions avec des scanners automatisés</span>
+            </li>
+            <li class="flex items-start gap-2.5 rounded-lg border border-white/5 bg-black/25 p-3">
+              <span class="mt-0.5 text-violet-400">◆</span>
+              <span data-i18n="oathUse4">Concevoir des workflows de sécurité sur mesure via une API unique</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Capacités de la plateforme -->
+        <h4 class="mb-4 text-sm font-bold uppercase tracking-wider text-zinc-400" data-i18n="oathCapHeading">
+          Capacités de la plateforme
+        </h4>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="rounded-xl border border-violet-500/25 bg-[#0e0b1d] p-5 transition hover:border-violet-400/60">
+            <div class="mb-2 flex items-center gap-2 text-base font-bold text-white">
+              <span class="h-2.5 w-2.5 rounded-full bg-violet-400"></span>
+              <span data-i18n="cap1Title">Base de données de fuites (Breach Database)</span>
+            </div>
+            <p class="text-xs leading-relaxed text-zinc-400 sm:text-sm" data-i18n="cap1Desc">
+              Recherchez dans de vastes ensembles de données compromises par e-mail, domaine, nom d’utilisateur, mot de passe, téléphone, nom de base et plus encore.
+            </p>
+          </div>
+
+          <div class="rounded-xl border border-violet-500/25 bg-[#0e0b1d] p-5 transition hover:border-violet-400/60">
+            <div class="mb-2 flex items-center gap-2 text-base font-bold text-white">
+              <span class="h-2.5 w-2.5 rounded-full bg-fuchsia-400"></span>
+              <span data-i18n="cap2Title">Journaux de Stealers (Stealer Logs)</span>
+            </div>
+            <p class="text-xs leading-relaxed text-zinc-400 sm:text-sm" data-i18n="cap2Desc">
+              Explorez les enregistrements d’identifiants, pivotez vers les manifestes des victimes, inspectez les fichiers et téléchargez les archives.
+            </p>
+          </div>
+
+          <div class="rounded-xl border border-violet-500/25 bg-[#0e0b1d] p-5 transition hover:border-violet-400/60">
+            <div class="mb-2 flex items-center gap-2 text-base font-bold text-white">
+              <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+              <span data-i18n="cap3Title">Scanners automatisés</span>
+            </div>
+            <p class="text-xs leading-relaxed text-zinc-400 sm:text-sm" data-i18n="cap3Desc">
+              Surveillez les nouvelles données de stealers ou de fuites indexées et recevez des alertes par e-mail, Discord ou webhooks personnalisés.
+            </p>
+          </div>
+
+          <div class="rounded-xl border border-violet-500/25 bg-[#0e0b1d] p-5 transition hover:border-violet-400/60">
+            <div class="mb-2 flex items-center gap-2 text-base font-bold text-white">
+              <span class="h-2.5 w-2.5 rounded-full bg-cyan-400"></span>
+              <span data-i18n="cap4Title">Recherches OSINT (OSINT Lookups)</span>
+            </div>
+            <p class="text-xs leading-relaxed text-zinc-400 sm:text-sm" data-i18n="cap4Desc">
+              Effectuez des recherches ciblées pour Discord, Steam, Xbox, Roblox, Google, Minecraft, la présence d’e-mails et le renseignement IP.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       ANIMATION DE TRANSITION ENTRE LES DEUX UNIVERS
+       ===================================================================== -->
+  <div class="partner-transition-beam" aria-hidden="true">
+    <div class="beam-spark"></div>
+  </div>
+
+  <!-- =====================================================================
+       PARTENAIRE #2 : CORALENS PRODUCTION (https://coralens-production.com)
+       Site web du grand frère • Interface fidèle à la capture
+       ===================================================================== -->
+  <section id="coralensSection" class="reveal-card overflow-hidden rounded-2xl border-2 border-amber-500/50 bg-[#141617] shadow-[0_0_45px_rgba(255,140,66,0.2)]">
+
+    <!-- Fenêtre type site CoraLens Production -->
+    <div class="coralens-hero-bg relative px-5 pb-10 pt-5 sm:px-8 sm:pb-12 sm:pt-6">
+
+      <!-- Barre de navigation CoraLens -->
+      <div class="mx-auto mb-10 flex max-w-4xl flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+        <div class="flex items-center gap-3">
+          <!-- Logo diaphragme CoraLens -->
+          <svg class="h-8 w-8" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="24" cy="24" r="20" stroke="#ffffff" stroke-width="2.5"/>
+            <path d="M24 4L31 18H17L24 4Z" fill="#ffffff" fill-opacity="0.85"/>
+            <path d="M41.3 14L33 27L26 15L41.3 14Z" fill="#ffffff" fill-opacity="0.7"/>
+            <path d="M41.3 34L26 33L33 21L41.3 34Z" fill="#ffffff" fill-opacity="0.85"/>
+            <path d="M24 44L17 30H31L24 44Z" fill="#ffffff" fill-opacity="0.7"/>
+            <path d="M6.7 34L15 21L22 33L6.7 34Z" fill="#ffffff" fill-opacity="0.85"/>
+            <path d="M6.7 14L22 15L15 27L6.7 14Z" fill="#ffffff" fill-opacity="0.7"/>
+            <circle cx="24" cy="24" r="6.5" fill="#181a1b" stroke="#ffffff" stroke-width="2"/>
+          </svg>
+          <span class="text-lg font-light tracking-wide text-white">Cora<span class="font-semibold">Lens</span></span>
+          <span class="rounded-full border border-amber-400/40 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-amber-300" data-i18n="brotherBadge">
+            SITE DE MON GRAND FRÈRE
+          </span>
+        </div>
+
+        <div class="flex items-center gap-5 text-xs font-medium text-zinc-200">
+          <span class="hidden sm:inline" data-i18n="coraNavHome">Accueil</span>
+          <span class="hidden sm:inline" data-i18n="coraNavVideos">Vidéos</span>
+          <span class="hidden sm:inline" data-i18n="coraNavPhotos">Photos</span>
+          <span class="hidden sm:inline" data-i18n="coraNavAbout">À propos</span>
+          <a href="https://coralens-production.com" target="_blank" rel="noopener noreferrer"
+             class="rounded-full bg-[#95d5b2] px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-zinc-950 transition hover:bg-[#b7e4c7]">
+            CONTACT
+          </a>
+        </div>
+      </div>
+
+      <!-- Contenu Hero CoraLens Production -->
+      <div class="mx-auto max-w-4xl py-4 sm:py-8">
+        <h2 class="text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
+          CoraLens <span class="coralens-gradient-text">Production,</span>
+        </h2>
+        <p class="mt-3 text-base font-bold text-white sm:text-lg" data-i18n="coraSubtitle">
+          Mise en lumière sur vos objectifs
+        </p>
+        <p class="mt-4 max-w-xl text-sm leading-relaxed text-zinc-300 sm:text-base" data-i18n="coraQuote">
+          « J'ai toujours admiré les belles images, les histoires bien racontées. Aujourd'hui, c'est ce que j'essaie de faire à mon tour, avec la même exigence, projet après projet. Et rien ne me fait autant vibrer qu'un projet qui prend vie sous mes yeux. »
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center gap-4">
+          <a href="https://coralens-production.com" target="_blank" rel="noopener noreferrer"
+             class="coralens-btn-outline inline-flex items-center gap-2.5 px-6 py-3 text-xs font-bold uppercase tracking-widest text-amber-400 transition hover:scale-[1.03] hover:text-amber-300">
+            <span data-i18n="coraCta">J'AI UN PROJET</span>
+            <span>↗</span>
+          </a>
+          <a href="https://coralens-production.com" target="_blank" rel="noopener noreferrer"
+             class="text-xs font-medium text-zinc-400 underline decoration-amber-400/50 underline-offset-4 transition hover:text-white">
+            coralens-production.com
+          </a>
+        </div>
+
+        <!-- Pilule verte "v v v" fidèle au bas de la capture -->
+        <div class="mt-10 flex justify-center">
+          <span class="chevron-bounce inline-flex items-center gap-1.5 rounded-full bg-[#95d5b2] px-4 py-1 text-xs font-extrabold tracking-widest text-zinc-950">
+            v v v
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pied de page avec bouton de retour au jeu -->
+  <footer class="mt-12 flex flex-col items-center justify-center gap-4 border-t border-white/10 pt-8 text-center">
+    <a href="index.html"
+       class="arcade-font inline-flex items-center gap-3 rounded-xl border-2 border-yellow-300 bg-yellow-300/15 px-6 py-3.5 text-xs text-yellow-300 shadow-[0_0_24px_rgba(255,255,0,0.25)] transition hover:bg-yellow-300 hover:text-[#05010f]">
+      <span>◄</span>
+      <span data-i18n="backToGame">RETOUR AU JEU</span>
+    </a>
+    <p class="text-xs text-zinc-500">NolBowling • Synthwave Arcade Edition</p>
+  </footer>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const LANGS = ['fr', 'en', 'es'];
+  const LANG_TAG = { fr: 'FR', en: 'EN', es: 'MX' };
+
+  const TRANSLATIONS = {
+    fr: {
+      backToGame: 'RETOUR AU JEU',
+      pageTitle: 'SITES PARTENAIRES',
+      arcadeSubtitle: 'NOLBOWLING • RÉSEAU & CRÉATIONS',
+      mainHeading: 'SITES PARTENAIRES',
+      topPartnerBadge: 'TOP PARTENAIRE',
+      oathNavHome: 'Accueil',
+      oathNavPricing: 'Tarifs',
+      oathNavContact: 'Contact',
+      visitOathNet: 'Visiter oathnet.org',
+      oathHeroTitle1: 'Vérifier vos comptes avec',
+      oathHeroDesc: 'Vérifiez si des données exposées sont associées à une adresse e-mail, à un nom d’utilisateur ou à un domaine.',
+      oathExposedUsers: 'utilisateurs exposés',
+      oathExposedEmp: 'employés exposés',
+      oathIndexed: 'enregistrements indexés',
+      oathLive: 'En direct',
+      oathTrusted: 'utilisateurs de confiance',
+      oathSearchBtn: 'Rechercher',
+      oathAuto: 'Automatique',
+      oathManual: 'Manuel',
+      oathBatch: 'Recherche par lot',
+      oathWelcomeTitle: 'Bienvenue sur OathNet',
+      oathWelcomeSub: 'Découvrez la plateforme de renseignement sur les données d’OathNet et ce que vous pouvez construire avec notre API.',
+      oathOpenSite: 'Accéder à OathNet',
+      oathWhatTitle: 'Qu’est-ce qu’OathNet ?',
+      oathWhatDesc: 'OathNet est une plateforme de renseignement sur les données offrant un accès programmatique aux bases de fuites de données, journaux de stealers, fichiers de victimes et enrichissement OSINT. Les équipes utilisent l’API pour :',
+      oathUse1: 'Détecter les identifiants compromis avant qu’ils ne soient exploités',
+      oathUse2: 'Enquêter sur les incidents grâce au contexte des fuites et des stealers',
+      oathUse3: 'Surveiller les nouvelles expositions avec des scanners automatisés',
+      oathUse4: 'Concevoir des workflows de sécurité sur mesure via une API unique',
+      oathCapHeading: 'Capacités de la plateforme',
+      cap1Title: 'Base de données de fuites (Breach Database)',
+      cap1Desc: 'Recherchez dans de vastes ensembles de données compromises par e-mail, domaine, nom d’utilisateur, mot de passe, téléphone, nom de base et plus encore.',
+      cap2Title: 'Journaux de Stealers (Stealer Logs)',
+      cap2Desc: 'Explorez les enregistrements d’identifiants, pivotez vers les manifestes des victimes, inspectez les fichiers et téléchargez les archives.',
+      cap3Title: 'Scanners automatisés',
+      cap3Desc: 'Surveillez les nouvelles données de stealers ou de fuites indexées et recevez des alertes par e-mail, Discord ou webhooks personnalisés.',
+      cap4Title: 'Recherches OSINT (OSINT Lookups)',
+      cap4Desc: 'Effectuez des recherches ciblées pour Discord, Steam, Xbox, Roblox, Google, Minecraft, la présence d’e-mails et le renseignement IP.',
+      brotherBadge: 'SITE DE MON GRAND FRÈRE',
+      coraNavHome: 'Accueil',
+      coraNavVideos: 'Vidéos',
+      coraNavPhotos: 'Photos',
+      coraNavAbout: 'À propos',
+      coraSubtitle: 'Mise en lumière sur vos objectifs',
+      coraQuote: '« J’ai toujours admiré les belles images, les histoires bien racontées. Aujourd’hui, c’est ce que j’essaie de faire à mon tour, avec la même exigence, projet après projet. Et rien ne me fait autant vibrer qu’un projet qui prend vie sous mes yeux. »',
+      coraCta: 'J’AI UN PROJET'
+    },
+    en: {
+      backToGame: 'BACK TO GAME',
+      pageTitle: 'PARTNER SITES',
+      arcadeSubtitle: 'NOLBOWLING • NETWORK & CREATIONS',
+      mainHeading: 'PARTNER SITES',
+      topPartnerBadge: 'TOP PARTNER',
+      oathNavHome: 'Home',
+      oathNavPricing: 'Pricing',
+      oathNavContact: 'Contact',
+      visitOathNet: 'Visit oathnet.org',
+      oathHeroTitle1: 'Check your accounts with',
+      oathHeroDesc: 'Check if exposed data is associated with an email address, username, or domain.',
+      oathExposedUsers: 'exposed users',
+      oathExposedEmp: 'exposed employees',
+      oathIndexed: 'indexed records',
+      oathLive: 'Live',
+      oathTrusted: 'trusted users',
+      oathSearchBtn: 'Search',
+      oathAuto: 'Automatic',
+      oathManual: 'Manual',
+      oathBatch: 'Batch Search',
+      oathWelcomeTitle: 'Welcome to OathNet',
+      oathWelcomeSub: 'Learn about OathNet’s data intelligence platform and what you can build with our API.',
+      oathOpenSite: 'Open OathNet',
+      oathWhatTitle: 'What is OathNet?',
+      oathWhatDesc: 'OathNet is a data intelligence platform that provides programmatic access to breach data, stealer logs, victim files, and OSINT enrichment. Teams use the API to:',
+      oathUse1: 'Detect compromised credentials before they are abused',
+      oathUse2: 'Investigate incidents with breach and stealer context',
+      oathUse3: 'Monitor new exposure with automated scanners',
+      oathUse4: 'Build custom security workflows on top of a single API surface',
+      oathCapHeading: 'Platform Capabilities',
+      cap1Title: 'Breach Database',
+      cap1Desc: 'Search large breach datasets by email, domain, username, password, phone, DB name, and more.',
+      cap2Title: 'Stealer Logs',
+      cap2Desc: 'Search credential records, pivot into victim manifests, inspect files, and download archives.',
+      cap3Title: 'Scanners',
+      cap3Desc: 'Monitor newly indexed stealer or breach data and deliver alerts to email, Discord, or custom webhooks.',
+      cap4Title: 'OSINT Lookups',
+      cap4Desc: 'Run point lookups for Discord, Steam, Xbox, Roblox, Google, Minecraft, email presence, and IP intelligence.',
+      brotherBadge: 'MY BIG BROTHER’S WEBSITE',
+      coraNavHome: 'Home',
+      coraNavVideos: 'Videos',
+      coraNavPhotos: 'Photos',
+      coraNavAbout: 'About',
+      coraSubtitle: 'Bringing your vision into focus',
+      coraQuote: '“I have always admired beautiful visuals and well-told stories. Today, that is what I strive to create myself, with the same high standards, project after project. Nothing excites me more than watching a project come to life before my eyes.”',
+      coraCta: 'I HAVE A PROJECT'
+    },
+    es: {
+      backToGame: 'VOLVER AL JUEGO',
+      pageTitle: 'SITIOS ASOCIADOS',
+      arcadeSubtitle: 'NOLBOWLING • RED Y CREACIONES',
+      mainHeading: 'SITIOS ASOCIADOS',
+      topPartnerBadge: 'SOCIO DESTACADO',
+      oathNavHome: 'Inicio',
+      oathNavPricing: 'Precios',
+      oathNavContact: 'Contacto',
+      visitOathNet: 'Visitar oathnet.org',
+      oathHeroTitle1: 'Verifica tus cuentas con',
+      oathHeroDesc: 'Comprueba si existen datos expuestos asociados a un correo electrónico, nombre de usuario o dominio.',
+      oathExposedUsers: 'usuarios expuestos',
+      oathExposedEmp: 'empleados expuestos',
+      oathIndexed: 'registros indexados',
+      oathLive: 'En vivo',
+      oathTrusted: 'usuarios de confianza',
+      oathSearchBtn: 'Buscar',
+      oathAuto: 'Automático',
+      oathManual: 'Manual',
+      oathBatch: 'Búsqueda por lote',
+      oathWelcomeTitle: 'Bienvenido a OathNet',
+      oathWelcomeSub: 'Conoce la plataforma de inteligencia de datos de OathNet y lo que puedes construir con nuestra API.',
+      oathOpenSite: 'Ir a OathNet',
+      oathWhatTitle: '¿Qué es OathNet?',
+      oathWhatDesc: 'OathNet es una plataforma de inteligencia de datos que ofrece acceso programático a datos de filtraciones, registros de stealers, archivos de víctimas y enriquecimiento OSINT. Los equipos usan la API para:',
+      oathUse1: 'Detectar credenciales comprometidas antes de que sean utilizadas indebidamente',
+      oathUse2: 'Investigar incidentes con contexto de filtraciones y stealers',
+      oathUse3: 'Monitorear nuevas exposiciones con escáneres automatizados',
+      oathUse4: 'Crear flujos de seguridad personalizados sobre una única superficie de API',
+      oathCapHeading: 'Capacidades de la plataforma',
+      cap1Title: 'Base de datos de filtraciones (Breach Database)',
+      cap1Desc: 'Busca en grandes conjuntos de datos filtrados por correo, dominio, usuario, contraseña, teléfono, nombre de base y más.',
+      cap2Title: 'Registros de Stealers (Stealer Logs)',
+      cap2Desc: 'Busca registros de credenciales, navega hacia manifiestos de víctimas, inspecciona archivos y descarga paquetes.',
+      cap3Title: 'Escáneres automatizados',
+      cap3Desc: 'Monitorea datos recién indexados de stealers o filtraciones y envía alertas por correo, Discord o webhooks personalizados.',
+      cap4Title: 'Consultas OSINT (OSINT Lookups)',
+      cap4Desc: 'Realiza búsquedas puntuales para Discord, Steam, Xbox, Roblox, Google, Minecraft, presencia de correo e inteligencia IP.',
+      brotherBadge: 'SITIO WEB DE MI HERMANO MAYOR',
+      coraNavHome: 'Inicio',
+      coraNavVideos: 'Videos',
+      coraNavPhotos: 'Fotos',
+      coraNavAbout: 'Acerca de',
+      coraSubtitle: 'Iluminando tus objetivos',
+      coraQuote: '« Siempre he admirado las buenas imágenes y las historias bien contadas. Hoy es lo que intento hacer a mi vez, con la misma exigencia, proyecto tras proyecto. Nada me emociona tanto como ver cobrar vida un proyecto ante mis ojos. »',
+      coraCta: 'TENGO UN PROYECTO'
+    }
+  };
+
+  let currentLang = 'fr';
+  try {
+    const saved = localStorage.getItem('nb_lang');
+    if (LANGS.includes(saved)) currentLang = saved;
+    else {
+      const nav = (navigator.language || 'fr').toLowerCase();
+      currentLang = nav.startsWith('es') ? 'es' : nav.startsWith('en') ? 'en' : 'fr';
+    }
+  } catch (e) {}
+
+  const langBtn = document.getElementById('langBtn');
+
+  function applyTranslations() {
+    const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.fr;
+    document.documentElement.lang = currentLang === 'es' ? 'es-MX' : currentLang;
+    langBtn.textContent = LANG_TAG[currentLang];
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (dict[key]) el.textContent = dict[key];
+    });
+  }
+
+  langBtn.addEventListener('click', () => {
+    currentLang = LANGS[(LANGS.indexOf(currentLang) + 1) % LANGS.length];
+    try { localStorage.setItem('nb_lang', currentLang); } catch (e) {}
+    applyTranslations();
+  });
+
+  applyTranslations();
+
+  // Animation d'apparition fluide au scroll pour CoraLens
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+      }
+    });
+  }, { threshold: 0.14 });
+
+  document.querySelectorAll('.reveal-card').forEach(card => observer.observe(card));
+})();
+</script>
+</body>
+</html>
