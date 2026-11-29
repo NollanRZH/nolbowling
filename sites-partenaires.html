@@ -17,6 +17,9 @@
     color: #f4f4f8;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     overflow-x: hidden;
+    background-image:
+      radial-gradient(circle at 18% 12%, rgba(124, 58, 237, 0.16) 0%, transparent 45%),
+      radial-gradient(circle at 84% 76%, rgba(251, 133, 0, 0.14) 0%, transparent 48%);
   }
   .arcade-font {
     font-family: 'Press Start 2P', monospace;
@@ -33,17 +36,16 @@
       repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.11) 0 1px, transparent 1px 3px);
   }
 
-  /* Arrière-plan OathNet fidèle à la capture */
+  /* Arrière-plan OathNet */
   .oathnet-bg {
     background-color: #06040d;
     background-image:
-      radial-gradient(ellipse 80% 50% at 50% 95%, rgba(139, 92, 246, 0.36) 0%, rgba(88, 28, 135, 0.14) 45%, transparent 75%),
-      radial-gradient(circle at 75% 32%, rgba(124, 58, 237, 0.22) 0%, transparent 50%),
+      radial-gradient(ellipse 80% 50% at 50% 95%, rgba(139, 92, 246, 0.38) 0%, rgba(88, 28, 135, 0.16) 45%, transparent 75%),
+      radial-gradient(circle at 75% 32%, rgba(124, 58, 237, 0.24) 0%, transparent 50%),
       radial-gradient(rgba(167, 139, 250, 0.22) 1px, transparent 1px);
     background-size: 100% 100%, 100% 100%, 14px 14px;
   }
 
-  /* Onde lumineuse incurvée en bas de la fenêtre OathNet */
   .oathnet-horizon {
     position: absolute;
     left: -10%;
@@ -51,12 +53,11 @@
     bottom: -48px;
     height: 110px;
     border-radius: 50%;
-    border-top: 2px solid rgba(167, 139, 250, 0.55);
-    box-shadow: 0 -12px 42px rgba(139, 92, 246, 0.45), inset 0 10px 30px rgba(139, 92, 246, 0.28);
+    border-top: 2px solid rgba(167, 139, 250, 0.6);
+    box-shadow: 0 -12px 44px rgba(139, 92, 246, 0.48), inset 0 10px 30px rgba(139, 92, 246, 0.3);
     pointer-events: none;
   }
 
-  /* Animation orbitale autour du bouclier OathNet */
   @keyframes orbitPulse {
     0%, 100% { transform: translateY(0px) scale(1); }
     50% { transform: translateY(-6px) scale(1.015); }
@@ -65,10 +66,10 @@
     animation: orbitPulse 5s ease-in-out infinite;
   }
 
-  /* Transition fluide entre OathNet (Cyber) et CoraLens (Cinéma / Production) */
+  /* Transition fluide entre OathNet et CoraLens */
   .partner-transition-beam {
     position: relative;
-    height: 120px;
+    height: 124px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -96,7 +97,6 @@
     animation: flowDown 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   }
 
-  /* Apparition progressive au défilement */
   .reveal-card {
     opacity: 0;
     transform: translateY(34px) scale(0.985);
@@ -107,12 +107,13 @@
     transform: translateY(0) scale(1);
   }
 
-  /* Arrière-plan CoraLens Production fidèle à la capture */
+  /* Arrière-plan CoraLens Production */
   .coralens-hero-bg {
     background:
-      linear-gradient(90deg, rgba(16, 17, 19, 0.92) 0%, rgba(18, 20, 22, 0.72) 52%, rgba(20, 24, 22, 0.55) 100%),
-      radial-gradient(circle at 75% 35%, rgba(74, 93, 78, 0.45) 0%, transparent 55%),
-      linear-gradient(180deg, #272b28 0%, #191c1a 60%, #111312 100%);
+      linear-gradient(90deg, rgba(16, 17, 19, 0.94) 0%, rgba(18, 20, 22, 0.76) 52%, rgba(20, 24, 22, 0.6) 100%),
+      radial-gradient(circle at 78% 34%, rgba(255, 111, 30, 0.18) 0%, transparent 48%),
+      radial-gradient(circle at 72% 45%, rgba(74, 93, 78, 0.42) 0%, transparent 55%),
+      linear-gradient(180deg, #262a27 0%, #181b19 60%, #101211 100%);
   }
   .coralens-gradient-text {
     background: linear-gradient(90deg, #ffb703 0%, #fb8500 50%, #ef4444 100%);
@@ -125,6 +126,7 @@
     background: linear-gradient(#161819, #161819) padding-box,
                 linear-gradient(90deg, #ffb703, #ef4444) border-box;
     border: 1.5px solid transparent;
+    box-shadow: 0 0 24px rgba(251, 133, 0, 0.18);
   }
   @keyframes bounceSoft {
     0%, 100% { transform: translateY(0); }
@@ -138,7 +140,7 @@
 <body class="antialiased selection:bg-fuchsia-500 selection:text-white">
 <div class="crt-overlay"></div>
 
-<!-- Barre supérieure sticky : Retour au jeu + Sélecteur de langue synchronisé -->
+<!-- Barre supérieure sticky -->
 <header class="sticky top-0 z-40 border-b border-fuchsia-500/40 bg-[#07021a]/90 backdrop-blur-md">
   <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
     <a href="index.html"
@@ -173,17 +175,13 @@
 
   <!-- =====================================================================
        PARTENAIRE #1 (TOP) : OATHNET (https://oathnet.org/)
-       Reproduction fidèle de l'interface OathNet + Présentation complète
        ===================================================================== -->
-  <section class="reveal-card is-visible overflow-hidden rounded-2xl border-2 border-violet-500/60 bg-[#070510] shadow-[0_0_50px_rgba(123,77,255,0.25)]">
+  <section class="reveal-card is-visible overflow-hidden rounded-2xl border-2 border-violet-500/60 bg-[#070510] shadow-[0_0_55px_rgba(123,77,255,0.26)]">
 
-    <!-- Fenêtre type navigateur / Interface OathNet -->
     <div class="oathnet-bg relative overflow-hidden px-4 pb-16 pt-5 sm:px-8 sm:pb-20 sm:pt-7">
 
-      <!-- Barre de navigation intérieure style OathNet -->
       <div class="mx-auto mb-10 flex max-w-4xl flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0d0b14]/90 px-4 py-2.5 backdrop-blur-md">
         <div class="flex items-center gap-2.5">
-          <!-- Logo bouclier OathNet -->
           <svg class="h-6 w-6" viewBox="0 0 40 44" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M20 2L36 10V22C36 31.5 29.2 38.8 20 42C10.8 38.8 4 31.5 4 22V10L20 2Z" fill="#181526" stroke="#a78bfa" stroke-width="2.5"/>
             <path d="M20 2L4 10V22C4 31.5 10.8 38.8 20 42V26L24 22L20 18V2Z" fill="#7c3aed"/>
@@ -210,10 +208,8 @@
         </a>
       </div>
 
-      <!-- Hero OathNet : Texte à gauche + Bouclier matriciel & compteurs à droite -->
       <div class="mx-auto grid max-w-4xl grid-cols-1 items-center gap-8 lg:grid-cols-12">
 
-        <!-- Colonne gauche -->
         <div class="lg:col-span-6">
           <h2 class="text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
             <span data-i18n="oathHeroTitle1">Vérifier vos comptes avec</span>
@@ -224,9 +220,7 @@
           </p>
         </div>
 
-        <!-- Colonne droite : Visuel bouclier pointillé & métriques -->
         <div class="relative flex flex-col items-center justify-center lg:col-span-6">
-          <!-- Badge haut gauche -->
           <div class="mb-3 flex w-full items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-2 rounded-xl border border-white/10 bg-[#120f1d]/90 px-3 py-1.5 backdrop-blur-sm">
               <span class="flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-[11px] font-bold text-white">GH</span>
@@ -249,33 +243,26 @@
             </div>
           </div>
 
-          <!-- Bouclier central pointillé + orbites SVG -->
           <div class="oathnet-shield-float relative my-1 flex items-center justify-center">
             <svg class="h-44 w-72 sm:h-48 sm:w-80" viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <!-- Orbites elliptiques -->
               <ellipse cx="160" cy="100" rx="135" ry="38" transform="rotate(-12 160 100)" stroke="rgba(167,139,250,0.32)" stroke-width="1.2" stroke-dasharray="3 4"/>
               <ellipse cx="160" cy="100" rx="125" ry="34" transform="rotate(16 160 100)" stroke="rgba(196,181,253,0.28)" stroke-width="1.2" stroke-dasharray="2 5"/>
-              <!-- Points lumineux sur orbite -->
               <circle cx="52" cy="74" r="3.5" fill="#c4b5fd"/>
               <circle cx="272" cy="84" r="3.5" fill="#a78bfa"/>
               <circle cx="226" cy="142" r="2.8" fill="#e9d5ff"/>
 
-              <!-- Bouclier central style pixel/grille OathNet -->
               <path d="M160 22L218 48V98C218 136 193 165 160 178C127 165 102 136 102 98V48L160 22Z"
                     fill="rgba(139,92,246,0.14)" stroke="#c4b5fd" stroke-width="3" stroke-dasharray="4 3"/>
               <path d="M160 32L208 54V97C208 129 187 154 160 166C133 154 112 129 112 97V54L160 32Z"
                     fill="rgba(124,58,237,0.24)" stroke="#e9d5ff" stroke-width="1.8" stroke-dasharray="2 3"/>
 
-              <!-- Ligne centrale brisée -->
               <path d="M160 24V82L173 96L160 110V176" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 
-              <!-- Circuits gauche -->
               <path d="M114 78H138M112 98H144M116 118H138" stroke="#e9d5ff" stroke-width="2.5" stroke-linecap="round"/>
               <circle cx="141" cy="78" r="3.5" fill="#090612" stroke="#ffffff" stroke-width="2"/>
               <circle cx="147" cy="98" r="3.5" fill="#090612" stroke="#ffffff" stroke-width="2"/>
               <circle cx="141" cy="118" r="3.5" fill="#090612" stroke="#ffffff" stroke-width="2"/>
 
-              <!-- Fissures droite -->
               <path d="M196 62L176 82M206 96L184 98L172 114" stroke="#e9d5ff" stroke-width="2.5" stroke-linecap="round"/>
             </svg>
           </div>
@@ -287,7 +274,6 @@
         </div>
       </div>
 
-      <!-- Barre de recherche interactive simulée façon OathNet -->
       <div class="mx-auto mt-8 max-w-xl">
         <div class="flex items-center justify-between gap-2 rounded-full border border-white/15 bg-[#12101c]/95 p-1.5 pl-4 shadow-[0_10px_35px_rgba(0,0,0,0.65)]">
           <div class="flex items-center gap-3 overflow-hidden">
@@ -304,7 +290,6 @@
           </a>
         </div>
 
-        <!-- Barre d'options inférieure style OathNet -->
         <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#0e0c17]/90 px-3 py-2 text-[11px] text-zinc-400">
           <div class="flex items-center gap-1.5">
             <span class="rounded-full bg-white px-3 py-1 font-semibold text-zinc-950" data-i18n="oathAuto">Automatique</span>
@@ -320,7 +305,6 @@
       <div class="oathnet-horizon"></div>
     </div>
 
-    <!-- Documentation & Capacités OathNet (fournies par l'utilisateur, traduites FR/EN/MX) -->
     <div class="border-t border-violet-500/30 bg-[#090714] px-5 py-8 sm:px-8 sm:py-10">
       <div class="mx-auto max-w-4xl">
         <div class="mb-8 flex flex-col justify-between gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-end">
@@ -342,7 +326,6 @@
           </a>
         </div>
 
-        <!-- Qu'est-ce qu'OathNet ? -->
         <div class="mb-8 rounded-xl border border-white/10 bg-white/[0.03] p-5 sm:p-6">
           <h4 class="text-lg font-bold text-violet-300" data-i18n="oathWhatTitle">Qu’est-ce qu’OathNet ?</h4>
           <p class="mt-2 text-sm leading-relaxed text-zinc-300" data-i18n="oathWhatDesc">
@@ -368,7 +351,6 @@
           </ul>
         </div>
 
-        <!-- Capacités de la plateforme -->
         <h4 class="mb-4 text-sm font-bold uppercase tracking-wider text-zinc-400" data-i18n="oathCapHeading">
           Capacités de la plateforme
         </h4>
@@ -426,27 +408,16 @@
 
   <!-- =====================================================================
        PARTENAIRE #2 : CORALENS PRODUCTION (https://coralens-production.com)
-       Site web du grand frère • Interface fidèle à la capture
+       Lentille identique à celle de la boule CoraLens dans index.html
        ===================================================================== -->
-  <section id="coralensSection" class="reveal-card overflow-hidden rounded-2xl border-2 border-amber-500/50 bg-[#141617] shadow-[0_0_45px_rgba(255,140,66,0.2)]">
+  <section id="coralensSection" class="reveal-card overflow-hidden rounded-2xl border-2 border-amber-500/50 bg-[#141617] shadow-[0_0_50px_rgba(255,140,66,0.22)]">
 
-    <!-- Fenêtre type site CoraLens Production -->
     <div class="coralens-hero-bg relative px-5 pb-10 pt-5 sm:px-8 sm:pb-12 sm:pt-6">
 
       <!-- Barre de navigation CoraLens -->
       <div class="mx-auto mb-10 flex max-w-4xl flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
         <div class="flex items-center gap-3">
-          <!-- Logo diaphragme CoraLens -->
-          <svg class="h-8 w-8" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="24" cy="24" r="20" stroke="#ffffff" stroke-width="2.5"/>
-            <path d="M24 4L31 18H17L24 4Z" fill="#ffffff" fill-opacity="0.85"/>
-            <path d="M41.3 14L33 27L26 15L41.3 14Z" fill="#ffffff" fill-opacity="0.7"/>
-            <path d="M41.3 34L26 33L33 21L41.3 34Z" fill="#ffffff" fill-opacity="0.85"/>
-            <path d="M24 44L17 30H31L24 44Z" fill="#ffffff" fill-opacity="0.7"/>
-            <path d="M6.7 34L15 21L22 33L6.7 34Z" fill="#ffffff" fill-opacity="0.85"/>
-            <path d="M6.7 14L22 15L15 27L6.7 14Z" fill="#ffffff" fill-opacity="0.7"/>
-            <circle cx="24" cy="24" r="6.5" fill="#181a1b" stroke="#ffffff" stroke-width="2"/>
-          </svg>
+          <canvas class="coralens-lens-canvas h-9 w-9 shrink-0 rounded-full" data-size="36" aria-label="Logo CoraLens"></canvas>
           <span class="text-lg font-light tracking-wide text-white">Cora<span class="font-semibold">Lens</span></span>
           <span class="rounded-full border border-amber-400/40 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-amber-300" data-i18n="brotherBadge">
             SITE DE MON GRAND FRÈRE
@@ -465,41 +436,48 @@
         </div>
       </div>
 
-      <!-- Contenu Hero CoraLens Production -->
-      <div class="mx-auto max-w-4xl py-4 sm:py-8">
-        <h2 class="text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
-          CoraLens <span class="coralens-gradient-text">Production,</span>
-        </h2>
-        <p class="mt-3 text-base font-bold text-white sm:text-lg" data-i18n="coraSubtitle">
-          Mise en lumière sur vos objectifs
-        </p>
-        <p class="mt-4 max-w-xl text-sm leading-relaxed text-zinc-300 sm:text-base" data-i18n="coraQuote">
-          « J'ai toujours admiré les belles images, les histoires bien racontées. Aujourd'hui, c'est ce que j'essaie de faire à mon tour, avec la même exigence, projet après projet. Et rien ne me fait autant vibrer qu'un projet qui prend vie sous mes yeux. »
-        </p>
+      <!-- Contenu Hero CoraLens Production + lentille identique à la boule à droite -->
+      <div class="mx-auto grid max-w-4xl grid-cols-1 items-center gap-8 py-4 sm:py-8 lg:grid-cols-12">
+        <div class="lg:col-span-8">
+          <h2 class="text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
+            CoraLens <span class="coralens-gradient-text">Production,</span>
+          </h2>
+          <p class="mt-3 text-base font-bold text-white sm:text-lg" data-i18n="coraSubtitle">
+            Mise en lumière sur vos objectifs
+          </p>
+          <p class="mt-4 max-w-xl text-sm leading-relaxed text-zinc-300 sm:text-base" data-i18n="coraQuote">
+            « J'ai toujours admiré les belles images, les histoires bien racontées. Aujourd'hui, c'est ce que j'essaie de faire à mon tour, avec la même exigence, projet après projet. Et rien ne me fait autant vibrer qu'un projet qui prend vie sous mes yeux. »
+          </p>
 
-        <div class="mt-8 flex flex-wrap items-center gap-4">
-          <a href="https://coralens-production.com" target="_blank" rel="noopener noreferrer"
-             class="coralens-btn-outline inline-flex items-center gap-2.5 px-6 py-3 text-xs font-bold uppercase tracking-widest text-amber-400 transition hover:scale-[1.03] hover:text-amber-300">
-            <span data-i18n="coraCta">J'AI UN PROJET</span>
-            <span>↗</span>
-          </a>
-          <a href="https://coralens-production.com" target="_blank" rel="noopener noreferrer"
-             class="text-xs font-medium text-zinc-400 underline decoration-amber-400/50 underline-offset-4 transition hover:text-white">
-            coralens-production.com
-          </a>
+          <div class="mt-8 flex flex-wrap items-center gap-4">
+            <a href="https://coralens-production.com" target="_blank" rel="noopener noreferrer"
+               class="coralens-btn-outline inline-flex items-center gap-2.5 px-6 py-3 text-xs font-bold uppercase tracking-widest text-amber-400 transition hover:scale-[1.03] hover:text-amber-300">
+              <span data-i18n="coraCta">J'AI UN PROJET</span>
+              <span>↗</span>
+            </a>
+            <a href="https://coralens-production.com" target="_blank" rel="noopener noreferrer"
+               class="text-xs font-medium text-zinc-400 underline decoration-amber-400/50 underline-offset-4 transition hover:text-white">
+              coralens-production.com
+            </a>
+          </div>
         </div>
 
-        <!-- Pilule verte "v v v" fidèle au bas de la capture -->
-        <div class="mt-10 flex justify-center">
-          <span class="chevron-bounce inline-flex items-center gap-1.5 rounded-full bg-[#95d5b2] px-4 py-1 text-xs font-extrabold tracking-widest text-zinc-950">
-            v v v
-          </span>
+        <div class="hidden items-center justify-center lg:col-span-4 lg:flex">
+          <div class="relative flex h-44 w-44 items-center justify-center rounded-full border border-amber-400/25 bg-black/25 shadow-[0_0_45px_rgba(255,111,30,0.2)] backdrop-blur-sm">
+            <canvas class="coralens-lens-canvas h-32 w-32 rounded-full" data-size="128" aria-label="Lentille CoraLens"></canvas>
+          </div>
         </div>
+      </div>
+
+      <div class="mt-8 flex justify-center">
+        <span class="chevron-bounce inline-flex items-center gap-1.5 rounded-full bg-[#95d5b2] px-4 py-1 text-xs font-extrabold tracking-widest text-zinc-950">
+          v v v
+        </span>
       </div>
     </div>
   </section>
 
-  <!-- Pied de page avec bouton de retour au jeu -->
+  <!-- Pied de page -->
   <footer class="mt-12 flex flex-col items-center justify-center gap-4 border-t border-white/10 pt-8 text-center">
     <a href="index.html"
        class="arcade-font inline-flex items-center gap-3 rounded-xl border-2 border-yellow-300 bg-yellow-300/15 px-6 py-3.5 text-xs text-yellow-300 shadow-[0_0_24px_rgba(255,255,0,0.25)] transition hover:bg-yellow-300 hover:text-[#05010f]">
@@ -513,6 +491,115 @@
 <script>
 (() => {
   'use strict';
+
+  /* Rendu exact de la lentille de la boule CoraLens (index.html) */
+  function drawCoraLensExact(ctx, size) {
+    const r = size * 0.48;
+    const cx = size / 2;
+    const cy = size / 2;
+
+    ctx.clearRect(0, 0, size, size);
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.clip();
+
+    const cGr = ctx.createRadialGradient(-r * 0.28, -r * 0.32, r * 0.08, 0, 0, r);
+    cGr.addColorStop(0, '#ffb870');
+    cGr.addColorStop(0.5, '#ff6f1e');
+    cGr.addColorStop(1, '#7a2200');
+    ctx.fillStyle = cGr;
+    ctx.fillRect(-r, -r, r * 2, r * 2);
+
+    const apR = r * 0.72;
+    const innerR = apR * 0.46;
+    const bladeCol = '#ffffff';
+    const lineCol = '#6e1e00';
+
+    ctx.save();
+    ctx.strokeStyle = bladeCol;
+    ctx.lineWidth = r * 0.048;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(0, 0, apR, 0.52, Math.PI * 2 - 0.52);
+    ctx.stroke();
+
+    ctx.lineWidth = r * 0.032;
+    ctx.beginPath();
+    ctx.arc(0, 0, apR * 0.89, 0.55, Math.PI * 2 - 0.55);
+    ctx.stroke();
+
+    const numBlades = 7;
+    const startA = 0.62;
+    const endA = Math.PI * 2 - 0.58;
+    const stepA = (endA - startA) / numBlades;
+
+    for (let b = 0; b < numBlades; b++) {
+      const a1 = startA + b * stepA;
+      const a2 = a1 + stepA * 0.94;
+      const ia1 = a1 - 0.32;
+      const ia2 = a2 - 0.32;
+
+      const rOut = apR * 0.83;
+      const ox1 = Math.cos(a1) * rOut;
+      const oy1 = Math.sin(a1) * rOut;
+      const ox2 = Math.cos(a2) * rOut;
+      const oy2 = Math.sin(a2) * rOut;
+
+      const ix1 = Math.cos(ia1) * innerR;
+      const iy1 = Math.sin(ia1) * innerR;
+      const ix2 = Math.cos(ia2) * innerR;
+      const iy2 = Math.sin(ia2) * innerR;
+
+      ctx.beginPath();
+      ctx.moveTo(ox1, oy1);
+      ctx.arc(0, 0, rOut, a1, a2);
+      ctx.quadraticCurveTo(
+        (ox2 + ix2) * 0.52 - Math.sin(a2) * r * 0.06,
+        (oy2 + iy2) * 0.52 + Math.cos(a2) * r * 0.06,
+        ix2,
+        iy2
+      );
+      ctx.arc(0, 0, innerR, ia2, ia1, true);
+      ctx.quadraticCurveTo(
+        (ox1 + ix1) * 0.52 - Math.sin(a1) * r * 0.06,
+        (oy1 + iy1) * 0.52 + Math.cos(a1) * r * 0.06,
+        ox1,
+        oy1
+      );
+      ctx.closePath();
+
+      ctx.fillStyle = bladeCol;
+      ctx.fill();
+      ctx.strokeStyle = lineCol;
+      ctx.lineWidth = r * 0.028;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.restore();
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.52)';
+    ctx.lineWidth = Math.max(1.2, r * 0.04);
+    ctx.beginPath();
+    ctx.arc(0, 0, r - 1, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  document.querySelectorAll('.coralens-lens-canvas').forEach(cvs => {
+    const cssSize = Number(cvs.getAttribute('data-size')) || 64;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    cvs.width = Math.round(cssSize * dpr);
+    cvs.height = Math.round(cssSize * dpr);
+    const ctx = cvs.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawCoraLensExact(ctx, cssSize);
+  });
 
   const LANGS = ['fr', 'en', 'es'];
   const LANG_TAG = { fr: 'FR', en: 'EN', es: 'MX' };
@@ -694,7 +781,6 @@
 
   applyTranslations();
 
-  // Animation d'apparition fluide au scroll pour CoraLens
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
