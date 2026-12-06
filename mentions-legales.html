@@ -4,309 +4,1053 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#04010c">
-<title>Mentions legales - NolBowling</title>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<title>Mentions légales - NolBowling 2.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
-  * {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
+  :root {
+    --accent: #00ffff;
+    --accent2: #ff00ff;
+    --gold: #ffdd00;
+    --green: #00ff88;
+    --bg1: #230754;
+    --bg2: #09021c;
+    --bg3: #03000a;
+    --card-bg: rgba(11, 4, 40, 0.86);
   }
-  html, body {
+  body.theme-tokyo { --accent: #ff2d95; --accent2: #00f0ff; --bg1: #2b063d; --bg2: #07021a; --bg3: #020008; }
+  body.theme-solar { --accent: #ffaa00; --accent2: #ff3366; --bg1: #4a1508; --bg2: #170412; --bg3: #080106; }
+  body.theme-matrix { --accent: #00ff66; --accent2: #00ffcc; --bg1: #042b16; --bg2: #011209; --bg3: #000703; }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body {
     margin: 0;
     padding: 0;
     min-height: 100dvh;
-    background: radial-gradient(circle at 50% 15%, #230754 0%, #09021c 55%, #03000a 100%);
-    color: #ffffff;
-    font-family: 'Press Start 2P', monospace;
-    line-height: 1.85;
+    background: radial-gradient(circle at 50% 10%, var(--bg1) 0%, var(--bg2) 55%, var(--bg3) 100%);
+    color: #f2f0ff;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    line-height: 1.72;
+    overflow-x: hidden;
   }
-  .page {
+
+  .arcade { font-family: 'Press Start 2P', monospace; }
+
+  #bgCanvas {
+    position: fixed;
+    inset: 0;
     width: 100%;
-    max-width: 880px;
-    margin: 0 auto;
-    padding: clamp(16px, 4vw, 40px) clamp(14px, 3.5vw, 28px) clamp(36px, 6vw, 64px);
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
   }
-  .top-bar {
+
+  .crt-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    background:
+      radial-gradient(circle at center, transparent 66%, rgba(0, 0, 0, 0.38) 100%),
+      repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 3px);
+    transition: opacity 0.25s ease;
+  }
+  .crt-overlay.off { opacity: 0; }
+
+  /* Barre de progression de lecture laser */
+  #readProgress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0%;
+    z-index: 70;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), var(--gold));
+    box-shadow: 0 0 12px var(--accent);
+    transition: width 0.08s linear;
+  }
+
+  /* Header sticky */
+  .top-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    background: rgba(7, 2, 26, 0.84);
+    border-bottom: 1.5px solid color-mix(in srgb, var(--accent2) 45%, transparent);
+  }
+  .top-inner {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 12px 18px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: clamp(18px, 3vw, 28px);
   }
   .btn-back {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     text-decoration: none;
-    background: #00ffff;
-    color: #05010f;
-    border: 2px solid #00ffff;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+    border: 2px solid var(--accent);
     border-radius: 10px;
-    padding: clamp(10px, 1.5vw, 13px) clamp(14px, 2vw, 20px);
-    font-size: clamp(10px, 1.3vw, 13px);
-    box-shadow: 0 0 16px rgba(0, 255, 255, 0.45);
-    transition: transform 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+    padding: 10px 15px;
+    font-size: 10px;
+    box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 28%, transparent);
+    transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
   }
   .btn-back:hover {
-    background: #ffff00;
-    border-color: #ffff00;
+    background: var(--accent);
+    color: #05010f;
+    transform: translateY(-2px);
+    box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 65%, transparent);
+  }
+
+  .header-easter {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--gold);
+    font-size: 9px;
+    transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .header-easter:hover {
+    border-color: var(--gold);
+    box-shadow: 0 0 16px rgba(255, 221, 0, 0.35);
+    transform: scale(1.04);
+  }
+
+  .langs { display: flex; gap: 6px; }
+  .langs button {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--accent2);
+    border: 1.5px solid var(--accent2);
+    border-radius: 8px;
+    padding: 9px 11px;
+    transition: all 0.15s ease;
+  }
+  .langs button:hover {
+    background: color-mix(in srgb, var(--accent2) 25%, transparent);
     transform: translateY(-1px);
   }
-  .card {
-    background: rgba(11, 4, 40, 0.94);
-    border: 2px solid #ff00ff;
-    border-radius: 16px;
-    box-shadow: 0 0 42px rgba(255, 0, 255, 0.25), 0 0 0 3px rgba(0, 255, 255, 0.2);
-    padding: clamp(20px, 4vw, 40px) clamp(18px, 4.5vw, 44px);
+  .langs button.on {
+    background: var(--accent2);
+    color: #05010f;
+    box-shadow: 0 0 16px color-mix(in srgb, var(--accent2) 55%, transparent);
   }
-  h1 {
-    margin: 0 0 10px;
-    font-size: clamp(18px, 3vw, 28px);
+
+  /* Contenu principal */
+  .page {
+    position: relative;
+    z-index: 10;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: clamp(22px, 4vw, 44px) 18px 72px;
+  }
+
+  /* Hero Header */
+  .hero {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent);
+    background: color-mix(in srgb, var(--gold) 10%, transparent);
+    color: var(--gold);
+    font-size: 9px;
+    margin-bottom: 16px;
+    letter-spacing: 0.08em;
+  }
+  .hero h1 {
+    margin: 0 0 12px;
+    font-size: clamp(19px, 3.6vw, 32px);
     line-height: 1.45;
-    color: #00ffff;
-    text-shadow: 0 0 14px rgba(0, 255, 255, 0.65);
+    color: var(--accent);
+    text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 65%, transparent);
+  }
+  .hero-sub {
+    margin: 0 auto;
+    max-width: 660px;
+    font-size: 14px;
+    color: #c9c3eb;
+  }
+
+  /* Badges "En un coup d'oeil" */
+  .glance-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 26px 0 28px;
+  }
+  .glance-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--card-bg);
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 16px 14px;
     text-align: center;
+    backdrop-filter: blur(10px);
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
   }
-  .subtitle {
-    margin: 0 0 clamp(24px, 4vw, 36px);
-    font-size: clamp(9px, 1.3vw, 12px);
-    color: #ffff00;
-    text-align: center;
+  .glance-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 20px color-mix(in srgb, var(--accent) 28%, transparent);
   }
-  h2 {
-    margin: clamp(24px, 3.5vw, 34px) 0 clamp(10px, 1.5vw, 14px);
-    font-size: clamp(11px, 1.6vw, 15px);
-    line-height: 1.5;
-    color: #ff00ff;
-    border-bottom: 1px solid rgba(0, 255, 255, 0.32);
-    padding-bottom: 8px;
+  .glance-icon {
+    font-size: 22px;
+    margin-bottom: 8px;
+    display: block;
   }
-  p {
-    margin: 0 0 14px;
-    font-size: clamp(10px, 1.35vw, 13px);
-    line-height: 1.9;
-    color: #ebe7ff;
-    word-break: break-word;
+  .glance-val {
+    font-size: 10px;
+    color: var(--green);
+    margin-bottom: 6px;
   }
+  .glance-lbl {
+    font-size: 12px;
+    color: #bdb6e4;
+    line-height: 1.4;
+  }
+
+  /* Navigation rapide par puces */
+  .toc-wrap {
+    background: var(--card-bg);
+    border: 1.5px solid color-mix(in srgb, var(--accent) 32%, transparent);
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 24px;
+    backdrop-filter: blur(10px);
+  }
+  .toc-title {
+    font-size: 9px;
+    color: var(--accent);
+    margin: 0 0 12px;
+    letter-spacing: 0.08em;
+  }
+  .toc-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .toc-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #e6e2ff;
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.16s ease;
+  }
+  .toc-chip span {
+    color: var(--accent2);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+  }
+  .toc-chip:hover {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    border-color: var(--accent);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+
+  /* Inspecteur interactif des données locales */
+  .vault-widget {
+    background: linear-gradient(135deg, rgba(16, 7, 54, 0.92), rgba(7, 22, 42, 0.9));
+    border: 1.5px solid color-mix(in srgb, var(--green) 50%, transparent);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin: 16px 0 8px;
+    box-shadow: 0 0 28px rgba(0, 255, 136, 0.12);
+  }
+  .vault-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .vault-title {
+    font-size: 10px;
+    color: var(--green);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .vault-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 10px var(--green);
+    animation: pulseDot 1.6s infinite;
+  }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.8); }
+  }
+  .vault-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .vault-stat {
+    background: rgba(0, 0, 0, 0.34);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .vault-stat-k { font-size: 11px; color: #a7a0d6; }
+  .vault-stat-v { font-family: 'Press Start 2P', monospace; font-size: 11px; color: #fff; margin-top: 5px; }
+  .vault-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .btn-danger {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    padding: 9px 13px;
+    border-radius: 8px;
+    border: 1.5px solid #ff3b5c;
+    background: rgba(255, 59, 92, 0.14);
+    color: #ff6b86;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .btn-danger:hover {
+    background: #ff3b5c;
+    color: #fff;
+    box-shadow: 0 0 18px rgba(255, 59, 92, 0.45);
+  }
+  .vault-msg { font-size: 12px; color: var(--green); font-weight: 600; }
+
+  /* Cartes d'articles */
+  .sections-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .article-card {
+    position: relative;
+    background: var(--card-bg);
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    padding: clamp(18px, 3vw, 28px);
+    backdrop-filter: blur(12px);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+    scroll-margin-top: 84px;
+  }
+  .article-card:hover {
+    border-color: color-mix(in srgb, var(--accent2) 65%, transparent);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42), 0 0 24px color-mix(in srgb, var(--accent2) 18%, transparent);
+  }
+  .article-card.flash-hit {
+    border-color: var(--gold);
+    box-shadow: 0 0 34px rgba(255, 221, 0, 0.45);
+  }
+  .article-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+  }
+  .article-num {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--accent2) 18%, transparent);
+    border: 1.5px solid var(--accent2);
+    color: var(--accent2);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+  }
+  .article-card h2 {
+    margin: 0;
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(10px, 1.5vw, 13px);
+    line-height: 1.55;
+    color: #fff;
+  }
+  .article-card p {
+    margin: 0 0 12px;
+    font-size: 14.5px;
+    color: #dedaf7;
+  }
+  .article-card p:last-child { margin-bottom: 0; }
+  .article-card strong { color: #ffffff; }
   code {
-    font-family: inherit;
-    font-size: 0.95em;
-    color: #00ff88;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.72em;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: rgba(0, 255, 136, 0.12);
+    color: var(--green);
+    border: 1px solid rgba(0, 255, 136, 0.25);
   }
   a {
-    color: #00ffff;
+    color: var(--accent);
     text-decoration: underline;
     text-underline-offset: 4px;
+    transition: color 0.15s ease;
   }
-  a:hover {
-    color: #ffff00;
+  a:hover { color: var(--gold); }
+
+  /* Footer */
+  .page-footer {
+    margin-top: 38px;
+    padding-top: 26px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+  .btn-partner {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    background: color-mix(in srgb, var(--green) 14%, transparent);
+    color: var(--green);
+    border: 2px solid var(--green);
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-size: 10px;
+    transition: all 0.16s ease;
+  }
+  .btn-partner:hover {
+    background: var(--green);
+    color: #05010f;
+    box-shadow: 0 0 22px rgba(0, 255, 136, 0.5);
+    transform: translateY(-2px);
+  }
+
+  /* Mini boule easter-egg */
+  #miniBall {
+    position: fixed;
+    top: 56px;
+    left: -40px;
+    font-size: 24px;
+    z-index: 80;
+    pointer-events: none;
+    filter: drop-shadow(0 0 10px var(--accent));
+    opacity: 0;
   }
 
   .L { display: none; }
   html:not([data-lang]) .L.fr, html[data-lang="fr"] .L.fr, html[data-lang="en"] .L.en, html[data-lang="es"] .L.es { display: block; }
-  .langs { display: flex; gap: 8px; }
-  .langs button {
-    font-family: inherit; font-size: clamp(9px, 1.2vw, 12px); cursor: pointer;
-    background: transparent; color: #ff00ff; border: 2px solid #ff00ff; border-radius: 8px; padding: 9px 12px;
-  }
-  .langs button.on { background: #ff00ff; color: #05010f; }
 
+  @media (max-width: 720px) {
+    .glance-grid { grid-template-columns: repeat(2, 1fr); }
+  }
   @media (max-width: 480px) {
-    .btn-back {
-      width: 100%;
-      text-align: center;
-    }
+    .top-inner { justify-content: center; }
+    .btn-back { width: 100%; justify-content: center; }
   }
 </style>
 </head>
 <body>
-  <div class="page">
-    <div class="top-bar">
-      <a class="btn-back" id="back" href="index.html">&lt; RETOUR AU JEU</a>
-      <div class="langs"><button data-l="fr">FR</button><button data-l="en">EN</button><button data-l="es">MX</button></div>
-    </div>
+<div id="readProgress"></div>
+<canvas id="bgCanvas" aria-hidden="true"></canvas>
+<div class="crt-overlay" id="crtOverlay"></div>
+<div id="miniBall" aria-hidden="true">🎳</div>
 
-    <div class="card">
-      <div class="L fr">
-      <h1>MENTIONS LEGALES</h1>
-      <p class="subtitle">NOLBOWLING - ARCADE EDITION</p>
-
-      <h2>1. EDITEUR DU SITE</h2>
-      <p>Le jeu <strong>NolBowling</strong> est edite a titre personnel / independant par <strong>Nollan</strong>, qui en est egalement le directeur de la publication.</p>
-      <p>Contact : <a href="mailto:contact.nollan@gmail.com">contact.nollan@gmail.com</a></p>
-
-      <h2>2. HEBERGEMENT</h2>
-      <p>Le site est heberge via <strong>GitHub Pages</strong>, service fourni par GitHub, Inc. (88 Colin P. Kelly Jr. St, San Francisco, CA 94107, Etats-Unis). Comme tout hebergeur, GitHub peut enregistrer des journaux techniques de connexion (dont l'adresse IP) lors de la consultation du site.</p>
-
-      <h2>3. DONNEES STOCKEES SUR VOTRE APPAREIL</h2>
-      <p>Le jeu enregistre dans votre navigateur (<code>localStorage</code>) : vos statistiques et scores, la boule selectionnee, votre pseudo, la langue choisie (FR / EN / MX) et un identifiant de connexion anonyme pour le mode en ligne (voir article 4). Ces donnees restent sur votre appareil et vous pouvez les effacer a tout moment en videant les donnees du site dans votre navigateur.</p>
-
-      <h2>4. MODE EN LIGNE, CLASSEMENT MONDIAL ET DONNEES PARTAGEES</h2>
-      <p><strong>Connexion anonyme :</strong> pour creer ou rejoindre des salons et publier des scores dans le classement mondial, le jeu vous connecte automatiquement a <strong>Firebase Authentication</strong> (Google LLC) de facon <strong>anonyme</strong> : aucun e-mail, mot de passe ni compte n'est demande. Un identifiant technique aleatoire est cree et son jeton est conserve dans votre navigateur. Il sert uniquement a ce que vous ne puissiez modifier que votre propre salon et votre propre entree de classement.</p>
-      <p><strong>Donnees publiques (salons, presence et classement Top 10) :</strong> la liste des salons, le compteur de joueurs en ligne et le classement mondial (Top 10 par mode : <code>INFINI</code>, <code>5 FRAMES</code>, <code>10 FRAMES</code>) utilisent <strong>Firebase Realtime Database</strong> (Google LLC, donnees hebergees en Europe de l'Ouest). Y figurent, de facon visible par les autres joueurs : votre pseudo, le code et les reglages du salon que vous creez (mode, nombre de joueurs), un horodatage de presence, ainsi que pour le classement mondial votre pseudo, votre meilleur score, votre nombre de strikes, la boule selectionnee et l'horodatage de votre record. N'utilisez donc pas votre vrai nom ni d'information personnelle comme pseudo.</p>
-      <p><strong>Parties :</strong> les echanges en temps reel pendant une partie passent par <strong>PeerJS</strong> (WebRTC), directement entre joueurs. Votre adresse IP peut donc etre visible de l'autre joueur pendant la partie. Elle transite aussi par le serveur de signalisation de PeerJS et par des serveurs STUN de Google (<code>stun.l.google.com</code>) afin d'etablir la connexion.</p>
-      <p>Aucune vente de donnees personnelles n'est effectuee.</p>
-
-      <h2>5. DUREE DE CONSERVATION</h2>
-      <p>Les salons et les informations de presence sont temporaires : ils sont supprimes lorsque vous quittez la partie ou le menu en ligne, ou nettoyes automatiquement une fois inactifs (en principe en moins d'une minute). Les records enregistres dans le classement mondial sont conserves afin d'animer le classement, et mis a jour si vous ameliorez votre score (ou publiez un score egal ou superieur avec un nouveau pseudo ou une nouvelle boule). L'identifiant anonyme reste dans votre navigateur tant que vous ne videz pas les donnees du site ; en le supprimant, un nouvel identifiant sera cree a la prochaine connexion.</p>
-
-      <h2>6. FAIR-PLAY ET EXCLUSION</h2>
-      <p>En mode en ligne, le jeu verifie les messages echanges entre joueurs. Un joueur dont le navigateur envoie des donnees invalides de facon repetee peut etre automatiquement exclu de la partie. Cote classement en ligne, des regles de validation verifient le format des champs et empechent de faire baisser un score deja enregistre. Cette verification est technique et ne conserve aucune donnee sur la personne exclue.</p>
-
-      <h2>7. MESURE D'AUDIENCE (GOATCOUNTER)</h2>
-      <p>Ce site utilise <strong>GoatCounter</strong> (<a href="https://www.goatcounter.com" target="_blank" rel="noopener">goatcounter.com</a>), un outil de statistiques de frequentation respectueux de la vie privee, afin de savoir combien de personnes visitent le jeu.</p>
-      <p><strong>Ce qui est mesure :</strong> la page visitee, la provenance de la visite (site referent), le type de navigateur et de systeme, la taille de l'ecran et le pays approximatif.</p>
-      <p><strong>Ce qui n'est pas fait :</strong> aucun cookie n'est depose, votre adresse IP n'est pas conservee, aucun profil n'est constitue et vous n'etes pas suivi d'un site a l'autre. Les statistiques sont anonymes et ne servent qu'a l'amelioration du jeu.</p>
-      <p>Si vous ne souhaitez pas etre comptabilise, vous pouvez utiliser un bloqueur de publicites ou de traceurs : le jeu fonctionnera normalement.</p>
-
-      <h2>8. COOKIES</h2>
-      <p>NolBowling ne depose <strong>aucun cookie</strong> de suivi, de publicite ou d'analyse. Seul le stockage local decrit a l'article 3 est utilise, uniquement pour le fonctionnement du jeu (sauvegarde de vos scores et reglages, connexion au mode en ligne).</p>
-
-      <h2>9. SITES PARTENAIRES ET SERVICES TIERS</h2>
-      <p>La page <strong>Sites Partenaires</strong> (<code>sites-partenaires.html</code>) presente des projets et sites partenaires externes, notamment <strong>OathNet</strong> (<a href="https://oathnet.org/" target="_blank" rel="noopener">oathnet.org</a>) et <strong>CoraLens Production</strong> (<a href="https://coralens-production.com" target="_blank" rel="noopener">coralens-production.com</a>). Cliquer sur ces liens ouvre des sites externes soumis a leurs propres conditions et politiques de confidentialite.</p>
-      <p>Pour fonctionner, le site charge ou contacte des services externes : la police <strong>Press Start 2P</strong> et la police <strong>Inter</strong> (sur la page partenaires) via Google Fonts, <strong>Tailwind CSS</strong> via CDN sur la page partenaires, la bibliotheque <strong>PeerJS</strong> via le CDN unpkg, <strong>Firebase</strong> (Authentication et Realtime Database), les serveurs STUN de Google, <strong>GoatCounter</strong> et <strong>GitHub Pages</strong>. Lors du chargement, ces services peuvent recevoir votre adresse IP et des informations techniques de votre navigateur. Certains de ces prestataires sont situes hors de l'Union europeenne, notamment aux Etats-Unis.</p>
-
-      <h2>10. VOS DROITS (RGPD)</h2>
-      <p>Conformement au Reglement General sur la Protection des Donnees et a la loi Informatique et Libertes, vous disposez d'un droit d'acces, de rectification, d'effacement, d'opposition et de limitation concernant les donnees vous concernant.</p>
-      <p>Pour exercer vos droits ou poser une question : <a href="mailto:contact.nollan@gmail.com">contact.nollan@gmail.com</a>. En cas de difficulte, vous pouvez egalement saisir la CNIL : <a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a>.</p>
-
-      <h2>11. PROPRIETE INTELLECTUELLE</h2>
-      <p>Le code, l'interface arcade et les elements graphiques propres a NolBowling restent la propriete de leur auteur, sauf mention contraire ou ressources tierces (polices, librairies techniques, visuels partenaires). Toute reproduction sans autorisation est interdite.</p>
-
-      <h2>12. RESPONSABILITE</h2>
-      <p>NolBowling est un jeu gratuit propose sans garantie de disponibilite continue. L'editeur ne saurait etre tenu responsable d'une interruption du service, d'une perte de scores stockes localement ou en ligne, du comportement des autres joueurs en mode multijoueur, ni du contenu ou de la disponibilite des sites partenaires externes.</p>
-
-      <h2>13. MISE A JOUR</h2>
-      <p>Ces mentions legales peuvent etre modifiees a tout moment. Derniere mise a jour : 29 novembre 2026.</p>
-      </div>
-      <div class="L en">
-      <h1>LEGAL NOTICE</h1>
-      <p class="subtitle">NOLBOWLING - ARCADE EDITION</p>
-
-      <h2>1. SITE PUBLISHER</h2>
-      <p>The game <strong>NolBowling</strong> is published on a personal / independent basis by <strong>Nollan</strong>, who is also the publication director.</p>
-      <p>Contact: <a href="mailto:contact.nollan@gmail.com">contact.nollan@gmail.com</a></p>
-
-      <h2>2. HOSTING</h2>
-      <p>The site is hosted via <strong>GitHub Pages</strong>, a service provided by GitHub, Inc. (88 Colin P. Kelly Jr. St, San Francisco, CA 94107, USA). Like any host, GitHub may keep technical connection logs (including IP addresses) when the site is visited.</p>
-
-      <h2>3. DATA STORED ON YOUR DEVICE</h2>
-      <p>The game saves in your browser (<code>localStorage</code>): your stats and scores, the selected ball, your nickname, the chosen language (FR / EN / MX) and an anonymous login identifier for online mode (see section 4). This data stays on your device and you can erase it at any time by clearing the site data in your browser.</p>
-
-      <h2>4. ONLINE MODE, LEADERBOARD AND SHARED DATA</h2>
-      <p><strong>Anonymous login:</strong> to create or join rooms and publish scores to the global leaderboard, the game automatically signs you in to <strong>Firebase Authentication</strong> (Google LLC) <strong>anonymously</strong>: no e-mail, password or account is required. A random technical identifier is created and its token is kept in your browser. It is only used so that you can modify your own room and your own leaderboard entry.</p>
-      <p><strong>Public data (rooms, presence and Top 10 leaderboard):</strong> the room list, the online player counter and the global leaderboard (Top 10 per mode: <code>INFINI</code>, <code>5 FRAMES</code>, <code>10 FRAMES</code>) use <strong>Firebase Realtime Database</strong> (Google LLC, data hosted in Western Europe). The following is visible to other players: your nickname, the code and settings of the room you create (mode, number of players), a presence timestamp, as well as for the leaderboard your nickname, your best score, your strike count, the selected ball and the timestamp of your record. Do not use your real name or any personal information as a nickname.</p>
-      <p><strong>Matches:</strong> real-time exchanges during a match go through <strong>PeerJS</strong> (WebRTC), directly between players. Your IP address may therefore be visible to the other player during the match. It also passes through the PeerJS signaling server and Google STUN servers (<code>stun.l.google.com</code>) to establish the connection.</p>
-      <p>No personal data is sold.</p>
-
-      <h2>5. RETENTION PERIOD</h2>
-      <p>Rooms and presence information are temporary: they are deleted when you leave the match or the online menu, or automatically cleaned up once inactive (normally within a minute). Records saved on the global leaderboard are kept to power the ranking, and updated when you improve your score (or submit an equal or higher score with a new nickname or ball). The anonymous identifier stays in your browser until you clear the site data; if you delete it, a new one is created at your next connection.</p>
-
-      <h2>6. FAIR PLAY AND EXCLUSION</h2>
-      <p>In online mode, the game checks the messages exchanged between players. A player whose browser repeatedly sends invalid data may be automatically excluded from the match. On the leaderboard side, validation rules check field formats and prevent lowering an already recorded score. This check is technical and no data about the excluded person is kept.</p>
-
-      <h2>7. AUDIENCE MEASUREMENT (GOATCOUNTER)</h2>
-      <p>This site uses <strong>GoatCounter</strong> (<a href="https://www.goatcounter.com" target="_blank" rel="noopener">goatcounter.com</a>), a privacy-friendly traffic statistics tool, to know how many people visit the game.</p>
-      <p><strong>What is measured:</strong> the page visited, where the visit came from (referrer), the type of browser and system, the screen size and the approximate country.</p>
-      <p><strong>What is not done:</strong> no cookie is set, your IP address is not kept, no profile is built and you are not tracked from one site to another. Statistics are anonymous and only used to improve the game.</p>
-      <p>If you do not wish to be counted, you can use an ad or tracker blocker: the game will work normally.</p>
-
-      <h2>8. COOKIES</h2>
-      <p>NolBowling sets <strong>no cookie</strong> for tracking, advertising or analytics. Only the local storage described in section 3 is used, solely for the game to work (saving your scores and settings, online mode login).</p>
-
-      <h2>9. PARTNER SITES AND THIRD-PARTY SERVICES</h2>
-      <p>The <strong>Partner Sites</strong> page (<code>sites-partenaires.html</code>) showcases external partner projects and websites, notably <strong>OathNet</strong> (<a href="https://oathnet.org/" target="_blank" rel="noopener">oathnet.org</a>) and <strong>CoraLens Production</strong> (<a href="https://coralens-production.com" target="_blank" rel="noopener">coralens-production.com</a>). Clicking these links opens external websites governed by their own terms and privacy policies.</p>
-      <p>To work, the site loads or contacts external services: the <strong>Press Start 2P</strong> font and the <strong>Inter</strong> font (on the partner page) via Google Fonts, <strong>Tailwind CSS</strong> via CDN on the partner page, the <strong>PeerJS</strong> library via the unpkg CDN, <strong>Firebase</strong> (Authentication and Realtime Database), Google STUN servers, <strong>GoatCounter</strong> and <strong>GitHub Pages</strong>. When loading, these services may receive your IP address and technical information from your browser. Some of these providers are located outside the European Union, notably in the United States.</p>
-
-      <h2>10. YOUR RIGHTS (GDPR)</h2>
-      <p>In accordance with the General Data Protection Regulation and French data protection law, you have the right of access, rectification, erasure, objection and restriction regarding data concerning you.</p>
-      <p>To exercise your rights or ask a question: <a href="mailto:contact.nollan@gmail.com">contact.nollan@gmail.com</a>. In case of difficulty, you may also contact the CNIL (French data protection authority): <a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a>.</p>
-
-      <h2>11. INTELLECTUAL PROPERTY</h2>
-      <p>The code, the arcade interface and the graphic elements specific to NolBowling remain the property of their author, unless otherwise stated or for third-party resources (fonts, technical libraries, partner visuals). Any reproduction without permission is prohibited.</p>
-
-      <h2>12. LIABILITY</h2>
-      <p>NolBowling is a free game provided without any guarantee of continuous availability. The publisher cannot be held responsible for a service interruption, for the loss of locally or online stored scores, for the behavior of other players in multiplayer mode, or for the content or availability of external partner sites.</p>
-
-      <h2>13. UPDATES</h2>
-      <p>This legal notice may be modified at any time. Last updated: November 29, 2026.</p>
-      </div>
-      <div class="L es">
-      <h1>AVISO LEGAL</h1>
-      <p class="subtitle">NOLBOWLING - EDICION ARCADE</p>
-
-      <h2>1. EDITOR DEL SITIO</h2>
-      <p>El juego <strong>NolBowling</strong> es publicado a titulo personal / independiente por <strong>Nollan</strong>, quien es tambien el director de la publicacion.</p>
-      <p>Contacto: <a href="mailto:contact.nollan@gmail.com">contact.nollan@gmail.com</a></p>
-
-      <h2>2. ALOJAMIENTO</h2>
-      <p>El sitio esta alojado en <strong>GitHub Pages</strong>, servicio de GitHub, Inc. (88 Colin P. Kelly Jr. St, San Francisco, CA 94107, Estados Unidos). Como cualquier proveedor de alojamiento, GitHub puede guardar registros tecnicos de conexion (incluida la direccion IP) cuando se visita el sitio.</p>
-
-      <h2>3. DATOS GUARDADOS EN TU DISPOSITIVO</h2>
-      <p>El juego guarda en tu navegador (<code>localStorage</code>): tus estadisticas y puntajes, la bola seleccionada, tu apodo, el idioma elegido (FR / EN / MX) y un identificador de conexion anonimo para el modo en linea (ver articulo 4). Estos datos se quedan en tu dispositivo y puedes borrarlos cuando quieras limpiando los datos del sitio en tu navegador.</p>
-
-      <h2>4. MODO EN LINEA, CLASIFICACION Y DATOS COMPARTIDOS</h2>
-      <p><strong>Conexion anonima:</strong> para crear o unirte a salas y publicar puntajes en la clasificacion mundial, el juego te conecta automaticamente a <strong>Firebase Authentication</strong> (Google LLC) de forma <strong>anonima</strong>: no se pide correo, contrasena ni cuenta. Se crea un identificador tecnico aleatorio y su token se guarda en tu navegador. Solo sirve para que puedas modificar unicamente tu propia sala y tu propia entrada en la clasificacion.</p>
-      <p><strong>Datos publicos (salas, presencia y Top 10):</strong> la lista de salas, el contador de jugadores en linea y la clasificacion mundial (Top 10 por modo: <code>INFINI</code>, <code>5 FRAMES</code>, <code>10 FRAMES</code>) usan <strong>Firebase Realtime Database</strong> (Google LLC, datos alojados en Europa Occidental). Los demas jugadores pueden ver: tu apodo, el codigo y la configuracion de la sala que creas (modo, numero de jugadores), una marca de tiempo de presencia, asi como en la clasificacion tu apodo, tu mejor puntaje, tu cantidad de strikes, la bola seleccionada y la marca de tiempo de tu record. Por eso, no uses tu nombre real ni informacion personal como apodo.</p>
-      <p><strong>Partidas:</strong> los intercambios en tiempo real durante una partida pasan por <strong>PeerJS</strong> (WebRTC), directamente entre jugadores. Por lo tanto, tu direccion IP puede ser visible para el otro jugador durante la partida. Tambien pasa por el servidor de senalizacion de PeerJS y por servidores STUN de Google (<code>stun.l.google.com</code>) para establecer la conexion.</p>
-      <p>No se vende ningun dato personal.</p>
-
-      <h2>5. PLAZO DE CONSERVACION</h2>
-      <p>Las salas y la informacion de presencia son temporales: se eliminan cuando sales de la partida o del menu en linea, o se limpian automaticamente cuando quedan inactivas (en principio en menos de un minuto). Los records guardados en la clasificacion mundial se conservan para mantener el ranking y se actualizan si mejoras tu puntaje (o envias un puntaje igual o mayor con un nuevo apodo o bola). El identificador anonimo permanece en tu navegador mientras no borres los datos del sitio; si lo eliminas, se crea uno nuevo en tu proxima conexion.</p>
-
-      <h2>6. JUEGO LIMPIO Y EXPULSION</h2>
-      <p>En el modo en linea, el juego verifica los mensajes que se intercambian los jugadores. Un jugador cuyo navegador envie datos invalidos de forma repetida puede ser expulsado automaticamente de la partida. En la clasificacion, las reglas de validacion revisan el formato de los campos e impiden reducir un puntaje ya registrado. Esta verificacion es tecnica y no se conserva ningun dato de la persona expulsada.</p>
-
-      <h2>7. MEDICION DE AUDIENCIA (GOATCOUNTER)</h2>
-      <p>Este sitio usa <strong>GoatCounter</strong> (<a href="https://www.goatcounter.com" target="_blank" rel="noopener">goatcounter.com</a>), una herramienta de estadisticas de visitas respetuosa con la privacidad, para saber cuantas personas visitan el juego.</p>
-      <p><strong>Lo que se mide:</strong> la pagina visitada, la procedencia de la visita (sitio de referencia), el tipo de navegador y de sistema, el tamano de la pantalla y el pais aproximado.</p>
-      <p><strong>Lo que no se hace:</strong> no se instala ninguna cookie, tu direccion IP no se conserva, no se crea ningun perfil y no se te rastrea de un sitio a otro. Las estadisticas son anonimas y solo sirven para mejorar el juego.</p>
-      <p>Si no quieres ser contabilizado, puedes usar un bloqueador de anuncios o de rastreadores: el juego funcionara normalmente.</p>
-
-      <h2>8. COOKIES</h2>
-      <p>NolBowling <strong>no instala ninguna cookie</strong> de seguimiento, publicidad o analisis. Solo se usa el almacenamiento local descrito en el articulo 3, unicamente para el funcionamiento del juego (guardar tus puntajes y ajustes, conexion al modo en linea).</p>
-
-      <h2>9. SITIOS ASOCIADOS Y SERVICIOS DE TERCEROS</h2>
-      <p>La pagina <strong>Sitios Asociados</strong> (<code>sites-partenaires.html</code>) presenta proyectos y sitios asociados externos, en particular <strong>OathNet</strong> (<a href="https://oathnet.org/" target="_blank" rel="noopener">oathnet.org</a>) y <strong>CoraLens Production</strong> (<a href="https://coralens-production.com" target="_blank" rel="noopener">coralens-production.com</a>). Al hacer clic en estos enlaces se abren sitios externos sujetos a sus propios terminos y politicas de privacidad.</p>
-      <p>Para funcionar, el sitio carga o contacta servicios externos: la fuente <strong>Press Start 2P</strong> y la fuente <strong>Inter</strong> (en la pagina de asociados) mediante Google Fonts, <strong>Tailwind CSS</strong> mediante CDN en la pagina de asociados, la biblioteca <strong>PeerJS</strong> mediante el CDN unpkg, <strong>Firebase</strong> (Authentication y Realtime Database), los servidores STUN de Google, <strong>GoatCounter</strong> y <strong>GitHub Pages</strong>. Al cargarse, estos servicios pueden recibir tu direccion IP e informacion tecnica de tu navegador. Algunos de estos proveedores estan ubicados fuera de la Union Europea, en particular en Estados Unidos.</p>
-
-      <h2>10. TUS DERECHOS (RGPD)</h2>
-      <p>De conformidad con el Reglamento General de Proteccion de Datos y la ley francesa de proteccion de datos, tienes derecho de acceso, rectificacion, supresion, oposicion y limitacion respecto a los datos que te conciernen.</p>
-      <p>Para ejercer tus derechos o hacer una pregunta: <a href="mailto:contact.nollan@gmail.com">contact.nollan@gmail.com</a>. En caso de dificultad, tambien puedes acudir a la CNIL (autoridad francesa de proteccion de datos): <a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a>.</p>
-
-      <h2>11. PROPIEDAD INTELECTUAL</h2>
-      <p>El codigo, la interfaz arcade y los elementos graficos propios de NolBowling siguen siendo propiedad de su autor, salvo mencion en contrario o recursos de terceros (fuentes, bibliotecas tecnicas, visuales de asociados). Queda prohibida cualquier reproduccion sin autorizacion.</p>
-
-      <h2>12. RESPONSABILIDAD</h2>
-      <p>NolBowling es un juego gratuito que se ofrece sin garantia de disponibilidad continua. El editor no puede ser responsable de una interrupcion del servicio, de la perdida de puntajes guardados localmente o en linea, del comportamiento de otros jugadores en el modo multijugador, ni del contenido o disponibilidad de sitios asociados externos.</p>
-
-      <h2>13. ACTUALIZACION</h2>
-      <p>Este aviso legal puede modificarse en cualquier momento. Ultima actualizacion: 29 de noviembre de 2026.</p>
-      </div>
+<header class="top-header">
+  <div class="top-inner">
+    <a class="btn-back arcade" id="back" href="index.html">◄ RETOUR AU JEU</a>
+    <button type="button" class="header-easter arcade" id="easterBtn" title="Strike!">🎳 NOLBOWLING 2.0</button>
+    <div class="langs">
+      <button data-l="fr">FR</button>
+      <button data-l="en">EN</button>
+      <button data-l="es">MX</button>
     </div>
   </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div class="hero-badge arcade" id="heroBadge">✦ TRANSPARENCE & VIE PRIVEE ✦</div>
+    <h1 class="arcade" id="heroTitle">MENTIONS LEGALES</h1>
+    <p class="hero-sub" id="heroSub">Tout ce qu'il faut savoir sur le fonctionnement, la confidentialité et les données de NolBowling 2.0 — clair, honnête et sans cookies traceurs.</p>
+  </section>
+
+  <!-- 4 cartes résumé visuel -->
+  <section class="glance-grid" id="glanceGrid">
+    <div class="glance-card">
+      <span class="glance-icon">🍪</span>
+      <div class="glance-val arcade" data-g="g1v">0 COOKIE</div>
+      <div class="glance-lbl" data-g="g1l">Aucun cookie publicitaire ou de suivi</div>
+    </div>
+    <div class="glance-card">
+      <span class="glance-icon">🕵️</span>
+      <div class="glance-val arcade" data-g="g2v">ANONYME</div>
+      <div class="glance-lbl" data-g="g2l">Aucun compte ni e-mail demandé</div>
+    </div>
+    <div class="glance-card">
+      <span class="glance-icon">🇪🇺</span>
+      <div class="glance-val arcade" data-g="g3v">EUROPE</div>
+      <div class="glance-lbl" data-g="g3l">Base Firebase hébergée en Europe</div>
+    </div>
+    <div class="glance-card">
+      <span class="glance-icon">⚡</span>
+      <div class="glance-val arcade" data-g="g4v">100% GRATUIT</div>
+      <div class="glance-lbl" data-g="g4l">Jeu indépendant sans vente de données</div>
+    </div>
+  </section>
+
+  <!-- Sommaire interactif -->
+  <nav class="toc-wrap" aria-label="Sommaire">
+    <div class="toc-title arcade" id="tocTitle">ACCES RAPIDE AUX 13 ARTICLES</div>
+    <div class="toc-chips" id="tocChips"></div>
+  </nav>
+
+  <!-- ======================= FRANCAIS ======================= -->
+  <div class="L fr sections-grid">
+    <article class="article-card" id="fr-1" data-toc="Éditeur">
+      <div class="article-head"><div class="article-num">01</div><h2>EDITEUR DU SITE</h2></div>
+      <p>Le jeu <strong>NolBowling</strong> (version 2.0 — Arcade Edition) est édité à titre personnel / indépendant par <strong>Nollan</strong>, qui en est également le directeur de la publication.</p>
+      <p>Contact : <a href="mailto:contact.nollan@gmail.com">contact.nollan@gmail.com</a></p>
+    </article>
+
+    <article class="article-card" id="fr-2" data-toc="Hébergement">
+      <div class="article-head"><div class="article-num">02</div><h2>HEBERGEMENT</h2></div>
+      <p>Le site est hébergé via <strong>GitHub Pages</strong>, service fourni par GitHub, Inc. (88 Colin P. Kelly Jr. St, San Francisco, CA 94107, États-Unis). Comme tout hébergeur, GitHub peut enregistrer des journaux techniques de connexion (dont l'adresse IP) lors de la consultation du site.</p>
+    </article>
+
+    <article class="article-card" id="fr-3" data-toc="Données locales">
+      <div class="article-head"><div class="article-num">03</div><h2>DONNEES STOCKEES SUR VOTRE APPAREIL</h2></div>
+      <p>Le jeu enregistre dans votre navigateur (<code>localStorage</code>) : vos statistiques et scores, les défis et succès débloqués, la boule et l'arène sélectionnées, vos réglages audio/CRT, votre pseudo, la langue choisie (FR / EN / MX) et un identifiant de connexion anonyme pour le mode en ligne (voir article 4). Ces données restent exclusivement sur votre appareil.</p>
+      <div class="vault-widget" data-vault="fr"></div>
+    </article>
+
+    <article class="article-card" id="fr-4" data-toc="Mode en ligne">
+      <div class="article-head"><div class="article-num">04</div><h2>MODE EN LIGNE, CLASSEMENT MONDIAL ET DONNEES PARTAGEES</h2></div>
+      <p><strong>Connexion anonyme :</strong> pour créer ou rejoindre des salons et publier des scores dans le classement mondial, le jeu vous connecte automatiquement à <strong>Firebase Authentication</strong> (Google LLC) de façon <strong>anonyme</strong> : aucun e-mail, mot de passe ni compte n'est demandé. Un identifiant technique aléatoire est créé et son jeton est conservé dans votre navigateur. Il sert uniquement à ce que vous ne puissiez modifier que votre propre salon et votre propre entrée de classement.</p>
+      <p><strong>Données publiques (salons, présence et classement Top 10) :</strong> la liste des salons, le compteur de joueurs en ligne et le classement mondial (Top 10 par mode : <code>INFINI</code>, <code>5 FRAMES</code>, <code>10 FRAMES</code>) utilisent <strong>Firebase Realtime Database</strong> (Google LLC, données hébergées en Europe de l'Ouest). Y figurent, de façon visible par les autres joueurs : votre pseudo, le code et les réglages du salon que vous créez (mode, nombre de joueurs), un horodatage de présence, ainsi que pour le classement mondial votre pseudo, votre meilleur score, votre nombre de strikes, la boule sélectionnée et l'horodatage de votre record. N'utilisez donc pas votre vrai nom ni d'information personnelle comme pseudo.</p>
+      <p><strong>Parties P2P :</strong> les échanges en temps réel pendant une partie passent par <strong>PeerJS</strong> (WebRTC), directement entre joueurs. Votre adresse IP peut donc être visible de l'autre joueur pendant la partie. Elle transite aussi par le serveur de signalisation de PeerJS et par des serveurs STUN de Google (<code>stun.l.google.com</code>) afin d'établir la connexion.</p>
+      <p>Aucune vente de données personnelles n'est effectuée.</p>
+    </article>
+
+    <article class="article-card" id="fr-5" data-toc="Conservation">
+      <div class="article-head"><div class="article-num">05</div><h2>DUREE DE CONSERVATION</h2></div>
+      <p>Les salons et les informations de présence sont temporaires : ils sont supprimés lorsque vous quittez la partie ou le menu en ligne, ou nettoyés automatiquement une fois inactifs (en principe en moins d'une minute). Les records enregistrés dans le classement mondial sont conservés afin d'animer le classement, et mis à jour si vous améliorez votre score (ou publiez un score égal ou supérieur avec un nouveau pseudo ou une nouvelle boule). L'identifiant anonyme reste dans votre navigateur tant que vous ne videz pas les données du site ; en le supprimant, un nouvel identifiant sera créé à la prochaine connexion.</p>
+    </article>
+
+    <article class="article-card" id="fr-6" data-toc="Fair-Play">
+      <div class="article-head"><div class="article-num">06</div><h2>FAIR-PLAY ET EXCLUSION</h2></div>
+      <p>En mode en ligne, le jeu vérifie les messages échangés entre joueurs. Un joueur dont le navigateur envoie des données invalides de façon répétée peut être automatiquement exclu de la partie. Côté classement en ligne, des règles de validation vérifient le format des champs et empêchent de faire baisser un score déjà enregistré. Cette vérification est technique et ne conserve aucune donnée sur la personne exclue.</p>
+    </article>
+
+    <article class="article-card" id="fr-7" data-toc="Audience">
+      <div class="article-head"><div class="article-num">07</div><h2>MESURE D'AUDIENCE (GOATCOUNTER)</h2></div>
+      <p>Ce site utilise <strong>GoatCounter</strong> (<a href="https://www.goatcounter.com" target="_blank" rel="noopener">goatcounter.com</a>), un outil de statistiques de fréquentation respectueux de la vie privée, afin de savoir combien de personnes visitent le jeu.</p>
+      <p><strong>Ce qui est mesuré :</strong> la page visitée, la provenance de la visite (site référent), le type de navigateur et de système, la taille de l'écran et le pays approximatif.</p>
+      <p><strong>Ce qui n'est pas fait :</strong> aucun cookie n'est déposé, votre adresse IP n'est pas conservée, aucun profil n'est constitué et vous n'êtes pas suivi d'un site à l'autre. Les statistiques sont anonymes et ne servent qu'à l'amélioration du jeu.</p>
+      <p>Si vous ne souhaitez pas être comptabilisé, vous pouvez utiliser un bloqueur de publicités ou de traceurs : le jeu fonctionnera normalement.</p>
+    </article>
+
+    <article class="article-card" id="fr-8" data-toc="Cookies">
+      <div class="article-head"><div class="article-num">08</div><h2>COOKIES</h2></div>
+      <p>NolBowling ne dépose <strong>aucun cookie</strong> de suivi, de publicité ou d'analyse. Seul le stockage local décrit à l'article 3 est utilisé, uniquement pour le fonctionnement du jeu (sauvegarde de vos scores, défis, succès et réglages, connexion au mode en ligne).</p>
+    </article>
+
+    <article class="article-card" id="fr-9" data-toc="Partenaires & Tiers">
+      <div class="article-head"><div class="article-num">09</div><h2>SITES PARTENAIRES ET SERVICES TIERS</h2></div>
+      <p>La page <strong>Sites Partenaires</strong> (<a href="sites-partenaires.html">sites-partenaires.html</a>) présente des projets et sites partenaires externes, notamment <strong>OathNet</strong> (<a href="https://oathnet.org/" target="_blank" rel="noopener">oathnet.org</a>) et <strong>CoraLens Production</strong> (<a href="https://coralens-production.com" target="_blank" rel="noopener">coralens-production.com</a>). Cliquer sur ces liens ouvre des sites externes soumis à leurs propres conditions et politiques de confidentialité.</p>
+      <p>Pour fonctionner, le site charge ou contacte des services externes : les polices <strong>Press Start 2P</strong> et <strong>Inter</strong> via Google Fonts, <strong>Tailwind CSS</strong> via CDN sur la page partenaires, la bibliothèque <strong>PeerJS</strong> via le CDN unpkg, <strong>Firebase</strong> (Authentication et Realtime Database), les serveurs STUN de Google, <strong>GoatCounter</strong> et <strong>GitHub Pages</strong>. Lors du chargement, ces services peuvent recevoir votre adresse IP et des informations techniques de votre navigateur. Certains de ces prestataires sont situés hors de l'Union européenne, notamment aux États-Unis.</p>
+    </article>
+
+    <article class="article-card" id="fr-10" data-toc="RGPD">
+      <div class="article-head"><div class="article-num">10</div><h2>VOS DROITS (RGPD)</h2></div>
+      <p>Conformément au Règlement Général sur la Protection des Données et à la loi Informatique et Libertés, vous disposez d'un droit d'accès, de rectification, d'effacement, d'opposition et de limitation concernant les données vous concernant.</p>
+      <p>Pour exercer vos droits ou poser une question : <a href="mailto:contact.nollan@gmail.com">contact.nollan@gmail.com</a>. En cas de difficulté, vous pouvez également saisir la CNIL : <a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a>.</p>
+    </article>
+
+    <article class="article-card" id="fr-11" data-toc="Propriété">
+      <div class="article-head"><div class="article-num">11</div><h2>PROPRIETE INTELLECTUELLE</h2></div>
+      <p>Le code, l'interface arcade et les éléments graphiques propres à NolBowling restent la propriété de leur auteur, sauf mention contraire ou ressources tierces (polices, librairies techniques, visuels partenaires). Toute reproduction sans autorisation est interdite.</p>
+    </article>
+
+    <article class="article-card" id="fr-12" data-toc="Responsabilité">
+      <div class="article-head"><div class="article-num">12</div><h2>RESPONSABILITE</h2></div>
+      <p>NolBowling est un jeu gratuit proposé sans garantie de disponibilité continue. L'éditeur ne saurait être tenu responsable d'une interruption du service, d'une perte de scores stockés localement ou en ligne, du comportement des autres joueurs en mode multijoueur, ni du contenu ou de la disponibilité des sites partenaires externes.</p>
+    </article>
+
+    <article class="article-card" id="fr-13" data-toc="Mise à jour">
+      <div class="article-head"><div class="article-num">13</div><h2>MISE A JOUR</h2></div>
+      <p>Ces mentions légales peuvent être modifiées à tout moment. Dernière mise à jour : <strong>6 décembre 2026</strong> (NolBowling 2.0).</p>
+    </article>
+  </div>
+
+  <!-- ======================= ENGLISH ======================= -->
+  <div class="L en sections-grid">
+    <article class="article-card" id="en-1" data-toc="Publisher">
+      <div class="article-head"><div class="article-num">01</div><h2>SITE PUBLISHER</h2></div>
+      <p>The game <strong>NolBowling</strong> (version 2.0 — Arcade Edition) is published on a personal / independent basis by <strong>Nollan</strong>, who is also the publication director.</p>
+      <p>Contact: <a href="mailto:contact.nollan@gmail.com">contact.nollan@gmail.com</a></p>
+    </article>
+
+    <article class="article-card" id="en-2" data-toc="Hosting">
+      <div class="article-head"><div class="article-num">02</div><h2>HOSTING</h2></div>
+      <p>The site is hosted via <strong>GitHub Pages</strong>, a service provided by GitHub, Inc. (88 Colin P. Kelly Jr. St, San Francisco, CA 94107, USA). Like any host, GitHub may keep technical connection logs (including IP addresses) when the site is visited.</p>
+    </article>
+
+    <article class="article-card" id="en-3" data-toc="Local Data">
+      <div class="article-head"><div class="article-num">03</div><h2>DATA STORED ON YOUR DEVICE</h2></div>
+      <p>The game saves in your browser (<code>localStorage</code>): your stats and scores, unlocked challenges and trophies, selected ball and neon arena, audio/CRT settings, nickname, chosen language (FR / EN / MX) and an anonymous login identifier for online mode (see section 4). This data stays exclusively on your device.</p>
+      <div class="vault-widget" data-vault="en"></div>
+    </article>
+
+    <article class="article-card" id="en-4" data-toc="Online Mode">
+      <div class="article-head"><div class="article-num">04</div><h2>ONLINE MODE, LEADERBOARD &amp; SHARED DATA</h2></div>
+      <p><strong>Anonymous login:</strong> to create or join rooms and publish scores to the global leaderboard, the game automatically signs you in to <strong>Firebase Authentication</strong> (Google LLC) <strong>anonymously</strong>: no e-mail, password or account is required. A random technical identifier is created and its token is kept in your browser. It is only used so that you can modify your own room and your own leaderboard entry.</p>
+      <p><strong>Public data (rooms, presence &amp; Top 10 leaderboard):</strong> the room list, online player counter and global leaderboard (Top 10 per mode: <code>INFINI</code>, <code>5 FRAMES</code>, <code>10 FRAMES</code>) use <strong>Firebase Realtime Database</strong> (Google LLC, hosted in Western Europe). Other players can see: your nickname, room code and settings, presence timestamp, and on the leaderboard your nickname, best score, strike count, selected ball and record timestamp. Do not use your real name or personal details as a nickname.</p>
+      <p><strong>P2P Matches:</strong> real-time gameplay data travels through <strong>PeerJS</strong> (WebRTC), directly between players. Your IP address may therefore be visible to other players during a match and passes through PeerJS signaling and Google STUN servers (<code>stun.l.google.com</code>).</p>
+      <p>No personal data is ever sold.</p>
+    </article>
+
+    <article class="article-card" id="en-5" data-toc="Retention">
+      <div class="article-head"><div class="article-num">05</div><h2>RETENTION PERIOD</h2></div>
+      <p>Rooms and presence records are temporary: deleted when you leave a match or the online lobby, or automatically cleaned up once inactive (usually within a minute). Leaderboard records are kept to power the ranking and updated when you improve your score. Your anonymous ID stays in your browser until you clear site data.</p>
+    </article>
+
+    <article class="article-card" id="en-6" data-toc="Fair Play">
+      <div class="article-head"><div class="article-num">06</div><h2>FAIR PLAY &amp; EXCLUSION</h2></div>
+      <p>In online mode, the game validates messages exchanged between players. A browser repeatedly sending invalid data may be automatically kicked from the room. Leaderboard rules validate field formats and prevent lowering an existing high score. No data is kept about kicked players.</p>
+    </article>
+
+    <article class="article-card" id="en-7" data-toc="Analytics">
+      <div class="article-head"><div class="article-num">07</div><h2>AUDIENCE MEASUREMENT (GOATCOUNTER)</h2></div>
+      <p>This site uses <strong>GoatCounter</strong> (<a href="https://www.goatcounter.com" target="_blank" rel="noopener">goatcounter.com</a>), a privacy-friendly traffic tool, to measure visits without invading your privacy.</p>
+      <p><strong>Measured:</strong> page visited, referrer, browser/OS type, screen size and approximate country.</p>
+      <p><strong>Not done:</strong> no cookies set, IP addresses are not stored, no profiles are built and no cross-site tracking occurs. Ad/tracker blockers work seamlessly.</p>
+    </article>
+
+    <article class="article-card" id="en-8" data-toc="Cookies">
+      <div class="article-head"><div class="article-num">08</div><h2>COOKIES</h2></div>
+      <p>NolBowling sets <strong>no cookies</strong> for tracking, advertising or analytics. Only the local browser storage described in section 3 is used for game progression and preferences.</p>
+    </article>
+
+    <article class="article-card" id="en-9" data-toc="Partners & Third-Party">
+      <div class="article-head"><div class="article-num">09</div><h2>PARTNER SITES &amp; THIRD-PARTY SERVICES</h2></div>
+      <p>The <strong>Partner Sites</strong> page (<a href="sites-partenaires.html">sites-partenaires.html</a>) showcases external partners, notably <strong>OathNet</strong> (<a href="https://oathnet.org/" target="_blank" rel="noopener">oathnet.org</a>) and <strong>CoraLens Production</strong> (<a href="https://coralens-production.com" target="_blank" rel="noopener">coralens-production.com</a>). External sites are governed by their own terms and privacy policies.</p>
+      <p>To operate, the site loads external services: <strong>Press Start 2P</strong> &amp; <strong>Inter</strong> via Google Fonts, <strong>Tailwind CSS</strong> CDN (partner page), <strong>PeerJS</strong> via unpkg, <strong>Firebase</strong> (Auth &amp; RTDB), Google STUN servers, <strong>GoatCounter</strong> and <strong>GitHub Pages</strong>. Some providers are located outside the EU (notably the US).</p>
+    </article>
+
+    <article class="article-card" id="en-10" data-toc="GDPR Rights">
+      <div class="article-head"><div class="article-num">10</div><h2>YOUR RIGHTS (GDPR)</h2></div>
+      <p>Under GDPR and French data protection law, you have the right of access, rectification, erasure, objection and restriction regarding your data.</p>
+      <p>Contact: <a href="mailto:contact.nollan@gmail.com">contact.nollan@gmail.com</a>. You may also contact the French authority CNIL: <a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a>.</p>
+    </article>
+
+    <article class="article-card" id="en-11" data-toc="IP">
+      <div class="article-head"><div class="article-num">11</div><h2>INTELLECTUAL PROPERTY</h2></div>
+      <p>The source code, arcade UI and custom graphic assets of NolBowling remain the property of their author, excluding third-party resources (fonts, libraries, partner visuals). Unauthorized reproduction is prohibited.</p>
+    </article>
+
+    <article class="article-card" id="en-12" data-toc="Liability">
+      <div class="article-head"><div class="article-num">12</div><h2>LIABILITY</h2></div>
+      <p>NolBowling is a free game provided without any guarantee of continuous uptime. The publisher cannot be held liable for service interruptions, loss of local/online scores, multiplayer behavior, or external partner sites.</p>
+    </article>
+
+    <article class="article-card" id="en-13" data-toc="Updates">
+      <div class="article-head"><div class="article-num">13</div><h2>UPDATES</h2></div>
+      <p>This legal notice may be modified at any time. Last updated: <strong>December 6, 2026</strong> (NolBowling 2.0).</p>
+    </article>
+  </div>
+
+  <!-- ======================= ESPANOL (MX) ======================= -->
+  <div class="L es sections-grid">
+    <article class="article-card" id="es-1" data-toc="Editor">
+      <div class="article-head"><div class="article-num">01</div><h2>EDITOR DEL SITIO</h2></div>
+      <p>El juego <strong>NolBowling</strong> (versión 2.0 — Edición Arcade) es publicado de forma independiente por <strong>Nollan</strong>, quien también es el director de la publicación.</p>
+      <p>Contacto: <a href="mailto:contact.nollan@gmail.com">contact.nollan@gmail.com</a></p>
+    </article>
+
+    <article class="article-card" id="es-2" data-toc="Alojamiento">
+      <div class="article-head"><div class="article-num">02</div><h2>ALOJAMIENTO</h2></div>
+      <p>El sitio está alojado en <strong>GitHub Pages</strong>, servicio de GitHub, Inc. (88 Colin P. Kelly Jr. St, San Francisco, CA 94107, Estados Unidos). GitHub puede guardar registros técnicos de conexión (incluida la dirección IP) durante la visita.</p>
+    </article>
+
+    <article class="article-card" id="es-3" data-toc="Datos locales">
+      <div class="article-head"><div class="article-num">03</div><h2>DATOS GUARDADOS EN TU DISPOSITIVO</h2></div>
+      <p>El juego guarda en tu navegador (<code>localStorage</code>): tus estadísticas y puntajes, desafíos y logros desbloqueados, bola y arena seleccionada, ajustes de audio/CRT, apodo, idioma (FR / EN / MX) y un identificador anónimo para el modo en línea (ver artículo 4). Estos datos permanecen únicamente en tu dispositivo.</p>
+      <div class="vault-widget" data-vault="es"></div>
+    </article>
+
+    <article class="article-card" id="es-4" data-toc="En línea">
+      <div class="article-head"><div class="article-num">04</div><h2>MODO EN LINEA, CLASIFICACION Y DATOS COMPARTIDOS</h2></div>
+      <p><strong>Conexión anónima:</strong> para crear o unirte a salas y publicar puntajes, el juego te conecta automáticamente a <strong>Firebase Authentication</strong> (Google LLC) de forma <strong>anónima</strong>: sin correo, contraseña ni cuenta.</p>
+      <p><strong>Datos públicos (salas, presencia y Top 10):</strong> la lista de salas, el contador en línea y el Top 10 mundial (<code>INFINI</code>, <code>5 FRAMES</code>, <code>10 FRAMES</code>) usan <strong>Firebase Realtime Database</strong> (Google LLC, Europa Occidental). Otros jugadores ven tu apodo, configuración de sala, mejor puntaje, strikes y bola. No uses tu nombre real ni datos personales como apodo.</p>
+      <p><strong>Partidas P2P:</strong> las partidas en tiempo real usan <strong>PeerJS</strong> (WebRTC) directamente entre jugadores y servidores STUN de Google (<code>stun.l.google.com</code>). No se vende ningún dato personal.</p>
+    </article>
+
+    <article class="article-card" id="es-5" data-toc="Conservación">
+      <div class="article-head"><div class="article-num">05</div><h2>PLAZO DE CONSERVACION</h2></div>
+      <p>Las salas y presencia son temporales y se limpian automáticamente al quedar inactivas. Los récords del Top 10 se conservan para el ranking y se actualizan al mejorar tu puntaje. Tu identificador anónimo permanece hasta que borres los datos del sitio.</p>
+    </article>
+
+    <article class="article-card" id="es-6" data-toc="Juego limpio">
+      <div class="article-head"><div class="article-num">06</div><h2>JUEGO LIMPIO Y EXPULSION</h2></div>
+      <p>En modo en línea, el juego valida los mensajes entre jugadores. Un navegador que envíe datos inválidos repetidamente puede ser expulsado automáticamente. No se guarda ningún dato sobre la persona expulsada.</p>
+    </article>
+
+    <article class="article-card" id="es-7" data-toc="Audiencia">
+      <div class="article-head"><div class="article-num">07</div><h2>MEDICION DE AUDIENCIA (GOATCOUNTER)</h2></div>
+      <p>Este sitio usa <strong>GoatCounter</strong> (<a href="https://www.goatcounter.com" target="_blank" rel="noopener">goatcounter.com</a>), herramienta respetuosa con la privacidad: sin cookies, sin guardar IP y sin rastreo entre sitios.</p>
+    </article>
+
+    <article class="article-card" id="es-8" data-toc="Cookies">
+      <div class="article-head"><div class="article-num">08</div><h2>COOKIES</h2></div>
+      <p>NolBowling <strong>no instala ninguna cookie</strong> de seguimiento, publicidad o análisis. Solo se usa el almacenamiento local descrito en el artículo 3.</p>
+    </article>
+
+    <article class="article-card" id="es-9" data-toc="Asociados">
+      <div class="article-head"><div class="article-num">09</div><h2>SITIOS ASOCIADOS Y SERVICIOS DE TERCEROS</h2></div>
+      <p>La página <strong>Sitios Asociados</strong> (<a href="sites-partenaires.html">sites-partenaires.html</a>) presenta proyectos externos como <strong>OathNet</strong> (<a href="https://oathnet.org/" target="_blank" rel="noopener">oathnet.org</a>) y <strong>CoraLens Production</strong> (<a href="https://coralens-production.com" target="_blank" rel="noopener">coralens-production.com</a>).</p>
+      <p>Servicios técnicos cargados: Google Fonts (<strong>Press Start 2P</strong> e <strong>Inter</strong>), <strong>Tailwind CSS</strong> CDN, <strong>PeerJS</strong> (unpkg), <strong>Firebase</strong>, Google STUN, <strong>GoatCounter</strong> y <strong>GitHub Pages</strong>.</p>
+    </article>
+
+    <article class="article-card" id="es-10" data-toc="RGPD">
+      <div class="article-head"><div class="article-num">10</div><h2>TUS DERECHOS (RGPD)</h2></div>
+      <p>Tienes derecho de acceso, rectificación, supresión, oposición y limitación respecto a tus datos. Contacto: <a href="mailto:contact.nollan@gmail.com">contact.nollan@gmail.com</a> — CNIL: <a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a>.</p>
+    </article>
+
+    <article class="article-card" id="es-11" data-toc="Propiedad">
+      <div class="article-head"><div class="article-num">11</div><h2>PROPIEDAD INTELECTUAL</h2></div>
+      <p>El código, la interfaz arcade y los gráficos propios de NolBowling pertenecen a su autor, salvo recursos de terceros (fuentes, bibliotecas y visuales de socios).</p>
+    </article>
+
+    <article class="article-card" id="es-12" data-toc="Responsabilidad">
+      <div class="article-head"><div class="article-num">12</div><h2>RESPONSABILIDAD</h2></div>
+      <p>NolBowling es un juego gratuito sin garantía de disponibilidad continua. El editor no es responsable de interrupciones, pérdida de puntajes o sitios externos.</p>
+    </article>
+
+    <article class="article-card" id="es-13" data-toc="Actualización">
+      <div class="article-head"><div class="article-num">13</div><h2>ACTUALIZACION</h2></div>
+      <p>Este aviso legal puede modificarse en cualquier momento. Última actualización: <strong>6 de diciembre de 2026</strong> (NolBowling 2.0).</p>
+    </article>
+  </div>
+
+  <footer class="page-footer">
+    <a class="btn-back arcade" id="backFooter" href="index.html">◄ RETOUR AU JEU</a>
+    <a class="btn-partner arcade" id="partnerFooter" href="sites-partenaires.html">✦ SITES PARTENAIRES</a>
+  </footer>
+</main>
+
 <script>
-(function () {
-  var L = ['fr', 'en', 'es'], cur = 'fr';
-  var BACK = { fr: '< RETOUR AU JEU', en: '< BACK TO GAME', es: '< VOLVER AL JUEGO' };
-  var TITLE = { fr: 'Mentions legales - NolBowling', en: 'Legal notice - NolBowling', es: 'Aviso legal - NolBowling' };
+(() => {
+  'use strict';
+
+  // Synchronisation du thème & filtre CRT depuis NolBowling 2.0
+  const THEME_CLASSES = ['', 'theme-tokyo', 'theme-solar', 'theme-matrix'];
+  let nbStats = null;
   try {
-    var sv = localStorage.getItem('nb_lang');
-    if (L.indexOf(sv) > -1) cur = sv;
-    else { var n = (navigator.language || 'fr').toLowerCase(); cur = n.indexOf('es') === 0 ? 'es' : n.indexOf('en') === 0 ? 'en' : 'fr'; }
+    nbStats = JSON.parse(localStorage.getItem('nb_stats_v2') || 'null');
+    if (nbStats) {
+      const cls = THEME_CLASSES[nbStats.theme] || '';
+      if (cls) document.body.classList.add(cls);
+      if (nbStats.crt === false) document.getElementById('crtOverlay').classList.add('off');
+    }
   } catch (e) {}
-  function set(l, save) {
+
+  // Petit bip Web Audio arcade pour les interactions
+  let actx = null;
+  function blip(freq = 560, dur = 0.06, type = 'triangle', vol = 0.045) {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!actx) actx = new Ctx();
+      if (actx.state === 'suspended') actx.resume().catch(() => {});
+      const o = actx.createOscillator();
+      const g = actx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, actx.currentTime);
+      g.gain.setValueAtTime(vol, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  // Arrière-plan étoiles + grille synthwave animée
+  const bgCv = document.getElementById('bgCanvas');
+  const bctx = bgCv.getContext('2d');
+  let bw = 0, bh = 0, stars = [], gridOff = 0;
+
+  function resizeBg() {
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    bw = window.innerWidth;
+    bh = window.innerHeight;
+    bgCv.width = Math.round(bw * dpr);
+    bgCv.height = Math.round(bh * dpr);
+    bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    stars = Array.from({ length: 55 }, () => ({
+      x: Math.random() * bw,
+      y: Math.random() * bh * 0.72,
+      r: Math.random() * 1.6 + 0.5,
+      ph: Math.random() * 6.28
+    }));
+  }
+  window.addEventListener('resize', resizeBg);
+  resizeBg();
+
+  let frameT = 0;
+  function drawBg() {
+    frameT++;
+    bctx.clearRect(0, 0, bw, bh);
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
+      const a = 0.25 + 0.65 * Math.abs(Math.sin(frameT * 0.025 + s.ph));
+      bctx.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`;
+      bctx.fillRect(s.x, s.y, s.r, s.r);
+    }
+
+    // Grille perspective discrète en bas de l'écran
+    const hy = bh * 0.76;
+    const style = getComputedStyle(document.body);
+    const acc = style.getPropertyValue('--accent2').trim() || '#ff00ff';
+    bctx.strokeStyle = acc;
+    bctx.globalAlpha = 0.14;
+    bctx.lineWidth = 1;
+    gridOff = (gridOff + 0.35) % 28;
+    for (let i = 0; i < 9; i++) {
+      const y = hy + Math.pow((i * 28 + gridOff) / 252, 1.7) * (bh - hy + 40);
+      bctx.beginPath();
+      bctx.moveTo(0, y);
+      bctx.lineTo(bw, y);
+      bctx.stroke();
+    }
+    const cx = bw / 2;
+    for (let k = -8; k <= 8; k++) {
+      bctx.beginPath();
+      bctx.moveTo(cx + k * 24, hy);
+      bctx.lineTo(cx + k * 145, bh);
+      bctx.stroke();
+    }
+    bctx.globalAlpha = 1;
+    requestAnimationFrame(drawBg);
+  }
+  requestAnimationFrame(drawBg);
+
+  // Barre de progression de lecture
+  const progEl = document.getElementById('readProgress');
+  function updateProgress() {
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    progEl.style.width = Math.min(100, (window.scrollY / max) * 100).toFixed(1) + '%';
+  }
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  updateProgress();
+
+  // Easter-egg mini bowling roll dans le header
+  const easterBtn = document.getElementById('easterBtn');
+  const miniBall = document.getElementById('miniBall');
+  easterBtn.addEventListener('click', () => {
+    blip(523.25, 0.08);
+    setTimeout(() => blip(659.25, 0.08), 70);
+    setTimeout(() => blip(783.99, 0.12), 140);
+    miniBall.style.transition = 'none';
+    miniBall.style.opacity = '1';
+    miniBall.style.transform = 'translateX(0px) rotate(0deg)';
+    requestAnimationFrame(() => {
+      miniBall.style.transition = 'transform 1.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease 0.95s';
+      miniBall.style.transform = `translateX(${window.innerWidth + 80}px) rotate(720deg)`;
+      miniBall.style.opacity = '0';
+    });
+  });
+
+  // Traductions UI & widget données locales
+  const UI = {
+    fr: {
+      title: 'Mentions légales - NolBowling 2.0',
+      back: '◄ RETOUR AU JEU',
+      partners: '✦ SITES PARTENAIRES',
+      badge: '✦ TRANSPARENCE & VIE PRIVEE ✦',
+      h1: 'MENTIONS LEGALES',
+      sub: 'Tout ce qu\'il faut savoir sur le fonctionnement, la confidentialité et les données de NolBowling 2.0 — clair, honnête et sans cookies traceurs.',
+      toc: 'ACCES RAPIDE AUX 13 ARTICLES',
+      g1v: '0 COOKIE', g1l: 'Aucun cookie publicitaire ou de suivi',
+      g2v: 'ANONYME', g2l: 'Aucun compte ni e-mail demandé',
+      g3v: 'EUROPE', g3l: 'Base Firebase hébergée en Europe',
+      g4v: '100% GRATUIT', g4l: 'Jeu indépendant sans vente de données',
+      vaultTitle: 'TES DONNEES LOCALES ACTUELLES (SUR CET APPAREIL)',
+      vBest: 'Record Infini', vStrikes: 'Strikes', vDefis: 'Défis', vSucc: 'Succès',
+      vClear: 'EFFACER MES DONNEES LOCALES',
+      vConfirm: 'Effacer définitivement tes scores et réglages locaux ?',
+      vCleared: '✓ Données locales effacées !'
+    },
+    en: {
+      title: 'Legal Notice - NolBowling 2.0',
+      back: '◄ BACK TO GAME',
+      partners: '✦ PARTNER SITES',
+      badge: '✦ TRANSPARENCY & PRIVACY ✦',
+      h1: 'LEGAL NOTICE',
+      sub: 'Everything you need to know about how NolBowling 2.0 works, your privacy, and local/online data — clear, honest, and 100% cookie-free.',
+      toc: 'QUICK JUMP TO ALL 13 SECTIONS',
+      g1v: '0 COOKIES', g1l: 'No ad or tracking cookies ever',
+      g2v: 'ANONYMOUS', g2l: 'No email or account required',
+      g3v: 'EUROPE', g3l: 'Firebase database hosted in Europe',
+      g4v: '100% FREE', g4l: 'Indie game, zero data selling',
+      vaultTitle: 'YOUR CURRENT LOCAL DATA (ON THIS DEVICE)',
+      vBest: 'Endless Best', vStrikes: 'Strikes', vDefis: 'Challenges', vSucc: 'Trophies',
+      vClear: 'CLEAR MY LOCAL DATA',
+      vConfirm: 'Permanently erase your local scores and settings?',
+      vCleared: '✓ Local data erased!'
+    },
+    es: {
+      title: 'Aviso Legal - NolBowling 2.0',
+      back: '◄ VOLVER AL JUEGO',
+      partners: '✦ SITIOS ASOCIADOS',
+      badge: '✦ TRANSPARENCIA Y PRIVACIDAD ✦',
+      h1: 'AVISO LEGAL',
+      sub: 'Todo lo que necesitas saber sobre NolBowling 2.0, tu privacidad y tus datos locales/en línea — claro, honesto y sin cookies de rastreo.',
+      toc: 'ACCESO RAPIDO A LOS 13 ARTICULOS',
+      g1v: '0 COOKIES', g1l: 'Sin cookies de anuncios ni rastreo',
+      g2v: 'ANONIMO', g2l: 'Sin correo ni cuenta obligatoria',
+      g3v: 'EUROPA', g3l: 'Base Firebase alojada en Europa',
+      g4v: '100% GRATIS', g4l: 'Juego indie, cero venta de datos',
+      vaultTitle: 'TUS DATOS LOCALES ACTUALES (EN ESTE DISPOSITIVO)',
+      vBest: 'Récord Infinito', vStrikes: 'Strikes', vDefis: 'Desafíos', vSucc: 'Logros',
+      vClear: 'BORRAR MIS DATOS LOCALES',
+      vConfirm: '¿Borrar permanentemente tus puntajes y ajustes locales?',
+      vCleared: '✓ ¡Datos locales borrados!'
+    }
+  };
+
+  function renderVault(lang) {
+    const t = UI[lang] || UI.fr;
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem('nb_stats_v2') || 'null'); } catch (e) {}
+    const best = s && s.best ? s.best : 0;
+    const strikes = s && s.strikes ? s.strikes : 0;
+    const ch = s && s.challenges ? Object.keys(s.challenges).length : 0;
+    const ach = s && s.achievements ? Object.keys(s.achievements).length : 0;
+
+    document.querySelectorAll(`.vault-widget[data-vault="${lang}"]`).forEach(el => {
+      el.innerHTML = `
+        <div class="vault-head">
+          <div class="vault-title arcade"><span class="vault-dot"></span>${t.vaultTitle}</div>
+        </div>
+        <div class="vault-stats">
+          <div class="vault-stat"><div class="vault-stat-k">${t.vBest}</div><div class="vault-stat-v">${String(best).padStart(5, '0')}</div></div>
+          <div class="vault-stat"><div class="vault-stat-k">${t.vStrikes}</div><div class="vault-stat-v">${strikes} X</div></div>
+          <div class="vault-stat"><div class="vault-stat-k">${t.vDefis}</div><div class="vault-stat-v">${ch}/12</div></div>
+          <div class="vault-stat"><div class="vault-stat-k">${t.vSucc}</div><div class="vault-stat-v">${ach}/12</div></div>
+        </div>
+        <div class="vault-actions">
+          <button type="button" class="btn-danger">${t.vClear}</button>
+          <span class="vault-msg"></span>
+        </div>
+      `;
+      el.querySelector('.btn-danger').addEventListener('click', () => {
+        if (!window.confirm(t.vConfirm)) return;
+        try {
+          localStorage.removeItem('nb_stats_v2');
+          localStorage.removeItem('nb_best');
+          localStorage.removeItem('nb_audio_v2');
+          localStorage.removeItem('nb_fb_refresh');
+        } catch (e) {}
+        blip(220, 0.14, 'sawtooth');
+        renderVault(lang);
+        const m = el.querySelector('.vault-msg');
+        if (m) m.textContent = t.vCleared;
+      });
+    });
+  }
+
+  function buildToc(lang) {
+    const wrap = document.getElementById('tocChips');
+    wrap.innerHTML = '';
+    const cards = document.querySelectorAll(`.L.${lang} .article-card`);
+    cards.forEach((card, i) => {
+      const a = document.createElement('a');
+      a.className = 'toc-chip';
+      a.href = '#' + card.id;
+      a.innerHTML = `<span>${String(i + 1).padStart(2, '0')}</span> ${card.getAttribute('data-toc') || ''}`;
+      a.addEventListener('click', () => {
+        blip(620 + i * 18, 0.05);
+        card.classList.remove('flash-hit');
+        void card.offsetWidth;
+        card.classList.add('flash-hit');
+        setTimeout(() => card.classList.remove('flash-hit'), 1100);
+      });
+      wrap.appendChild(a);
+    });
+  }
+
+  const LANGS = ['fr', 'en', 'es'];
+  let cur = 'fr';
+  try {
+    const sv = localStorage.getItem('nb_lang');
+    if (LANGS.includes(sv)) cur = sv;
+    else {
+      const n = (navigator.language || 'fr').toLowerCase();
+      cur = n.startsWith('es') ? 'es' : n.startsWith('en') ? 'en' : 'fr';
+    }
+  } catch (e) {}
+
+  function setLang(l, save) {
     cur = l;
+    const t = UI[l] || UI.fr;
     document.documentElement.setAttribute('data-lang', l);
     document.documentElement.lang = l === 'es' ? 'es-MX' : l;
-    document.title = TITLE[l];
-    document.getElementById('back').textContent = BACK[l];
-    var bs = document.querySelectorAll('.langs button');
-    for (var i = 0; i < bs.length; i++) bs[i].className = bs[i].getAttribute('data-l') === l ? 'on' : '';
-    if (save) { try { localStorage.setItem('nb_lang', l); } catch (e) {} }
+    document.title = t.title;
+    document.getElementById('back').textContent = t.back;
+    document.getElementById('backFooter').textContent = t.back;
+    document.getElementById('partnerFooter').textContent = t.partners;
+    document.getElementById('heroBadge').textContent = t.badge;
+    document.getElementById('heroTitle').textContent = t.h1;
+    document.getElementById('heroSub').textContent = t.sub;
+    document.getElementById('tocTitle').textContent = t.toc;
+    ['g1v','g1l','g2v','g2l','g3v','g3l','g4v','g4l'].forEach(k => {
+      const el = document.querySelector(`[data-g="${k}"]`);
+      if (el) el.textContent = t[k];
+    });
+    document.querySelectorAll('.langs button').forEach(b => {
+      b.className = b.getAttribute('data-l') === l ? 'on' : '';
+    });
+    buildToc(l);
+    renderVault(l);
+    if (save) {
+      blip(640, 0.06);
+      try { localStorage.setItem('nb_lang', l); } catch (e) {}
+    }
   }
-  var bs = document.querySelectorAll('.langs button');
-  for (var i = 0; i < bs.length; i++) bs[i].onclick = function () { set(this.getAttribute('data-l'), true); };
-  set(cur, false);
+
+  document.querySelectorAll('.langs button').forEach(b => {
+    b.addEventListener('click', () => setLang(b.getAttribute('data-l'), true));
+  });
+  setLang(cur, false);
 })();
 </script>
 </body>

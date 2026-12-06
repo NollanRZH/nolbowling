@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover">
 <meta name="theme-color" content="#04010c">
-<title>NolBowling - Sites Partenaires</title>
+<title>NolBowling 2.0 - Sites Partenaires</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
@@ -18,14 +18,20 @@
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     overflow-x: hidden;
     background-image:
-      radial-gradient(circle at 18% 12%, rgba(124, 58, 237, 0.16) 0%, transparent 45%),
-      radial-gradient(circle at 84% 76%, rgba(251, 133, 0, 0.14) 0%, transparent 48%);
+      radial-gradient(circle at 18% 12%, rgba(124, 58, 237, 0.2) 0%, transparent 46%),
+      radial-gradient(circle at 84% 76%, rgba(251, 133, 0, 0.16) 0%, transparent 48%);
   }
-  .arcade-font {
-    font-family: 'Press Start 2P', monospace;
+  .arcade-font { font-family: 'Press Start 2P', monospace; }
+
+  #fxCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 5;
   }
 
-  /* Scanlines CRT légères façon NolBowling */
   .crt-overlay {
     position: fixed;
     inset: 0;
@@ -34,18 +40,29 @@
     background:
       radial-gradient(circle at center, transparent 68%, rgba(0, 0, 0, 0.36) 100%),
       repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.11) 0 1px, transparent 1px 3px);
+    transition: opacity 0.25s ease;
+  }
+  .crt-overlay.off { opacity: 0; }
+
+  #shutterFlash {
+    position: fixed;
+    inset: 0;
+    background: #fff8e6;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 60;
+    transition: opacity 0.38s ease-out;
   }
 
-  /* Arrière-plan OathNet */
+  /* Arrière-plan OathNet + balayage laser */
   .oathnet-bg {
     background-color: #06040d;
     background-image:
-      radial-gradient(ellipse 80% 50% at 50% 95%, rgba(139, 92, 246, 0.38) 0%, rgba(88, 28, 135, 0.16) 45%, transparent 75%),
-      radial-gradient(circle at 75% 32%, rgba(124, 58, 237, 0.24) 0%, transparent 50%),
+      radial-gradient(ellipse 80% 50% at 50% 95%, rgba(139, 92, 246, 0.42) 0%, rgba(88, 28, 135, 0.18) 45%, transparent 75%),
+      radial-gradient(circle at 75% 32%, rgba(124, 58, 237, 0.28) 0%, transparent 50%),
       radial-gradient(rgba(167, 139, 250, 0.22) 1px, transparent 1px);
     background-size: 100% 100%, 100% 100%, 14px 14px;
   }
-
   .oathnet-horizon {
     position: absolute;
     left: -10%;
@@ -53,23 +70,53 @@
     bottom: -48px;
     height: 110px;
     border-radius: 50%;
-    border-top: 2px solid rgba(167, 139, 250, 0.6);
-    box-shadow: 0 -12px 44px rgba(139, 92, 246, 0.48), inset 0 10px 30px rgba(139, 92, 246, 0.3);
+    border-top: 2px solid rgba(167, 139, 250, 0.65);
+    box-shadow: 0 -12px 44px rgba(139, 92, 246, 0.5), inset 0 10px 30px rgba(139, 92, 246, 0.3);
+    pointer-events: none;
+  }
+  @keyframes orbitPulse {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-7px) scale(1.02); }
+  }
+  .oathnet-shield-float { animation: orbitPulse 4.8s ease-in-out infinite; }
+
+  @keyframes scanSweep {
+    0% { transform: translateY(-75px); opacity: 0; }
+    20% { opacity: 0.9; }
+    80% { opacity: 0.9; }
+    100% { transform: translateY(75px); opacity: 0; }
+  }
+  .shield-scanline {
+    position: absolute;
+    left: 24%;
+    right: 24%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #00ffff, #c4b5fd, transparent);
+    box-shadow: 0 0 14px #00ffff;
+    animation: scanSweep 3.2s ease-in-out infinite;
     pointer-events: none;
   }
 
-  @keyframes orbitPulse {
-    0%, 100% { transform: translateY(0px) scale(1); }
-    50% { transform: translateY(-6px) scale(1.015); }
+  /* Cartes spotlight au survol */
+  .spot-card {
+    position: relative;
+    overflow: hidden;
   }
-  .oathnet-shield-float {
-    animation: orbitPulse 5s ease-in-out infinite;
+  .spot-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), var(--spot-col, rgba(167,139,250,0.18)), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
   }
+  .spot-card:hover::before { opacity: 1; }
 
-  /* Transition fluide entre OathNet et CoraLens */
+  /* Faisceau de transition */
   .partner-transition-beam {
     position: relative;
-    height: 124px;
+    height: 112px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -81,38 +128,35 @@
     width: 2px;
     height: 100%;
     background: linear-gradient(180deg, #8b5cf6 0%, #00ffff 50%, #ff8c42 100%);
-    box-shadow: 0 0 18px rgba(0, 255, 255, 0.65);
+    box-shadow: 0 0 18px rgba(0, 255, 255, 0.7);
   }
   @keyframes flowDown {
-    0% { transform: translateY(-48px); opacity: 0; }
+    0% { transform: translateY(-44px); opacity: 0; }
     50% { opacity: 1; }
-    100% { transform: translateY(48px); opacity: 0; }
+    100% { transform: translateY(44px); opacity: 0; }
   }
   .beam-spark {
-    width: 10px;
-    height: 10px;
+    width: 11px;
+    height: 11px;
     border-radius: 9999px;
     background: #fff;
     box-shadow: 0 0 14px #00ffff, 0 0 26px #ff8c42;
-    animation: flowDown 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    animation: flowDown 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   }
 
   .reveal-card {
     opacity: 0;
-    transform: translateY(34px) scale(0.985);
-    transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+    transform: translateY(32px) scale(0.985);
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .reveal-card.is-visible {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  .reveal-card.is-visible { opacity: 1; transform: translateY(0) scale(1); }
 
   /* Arrière-plan CoraLens Production */
   .coralens-hero-bg {
     background:
-      linear-gradient(90deg, rgba(16, 17, 19, 0.94) 0%, rgba(18, 20, 22, 0.76) 52%, rgba(20, 24, 22, 0.6) 100%),
-      radial-gradient(circle at 78% 34%, rgba(255, 111, 30, 0.18) 0%, transparent 48%),
-      radial-gradient(circle at 72% 45%, rgba(74, 93, 78, 0.42) 0%, transparent 55%),
+      linear-gradient(90deg, rgba(16, 17, 19, 0.94) 0%, rgba(18, 20, 22, 0.76) 52%, rgba(20, 24, 22, 0.62) 100%),
+      radial-gradient(circle at 78% 34%, rgba(255, 111, 30, 0.22) 0%, transparent 48%),
+      radial-gradient(circle at 72% 45%, rgba(74, 93, 78, 0.44) 0%, transparent 55%),
       linear-gradient(180deg, #262a27 0%, #181b19 60%, #101211 100%);
   }
   .coralens-gradient-text {
@@ -126,31 +170,43 @@
     background: linear-gradient(#161819, #161819) padding-box,
                 linear-gradient(90deg, #ffb703, #ef4444) border-box;
     border: 1.5px solid transparent;
-    box-shadow: 0 0 24px rgba(251, 133, 0, 0.18);
+    box-shadow: 0 0 24px rgba(251, 133, 0, 0.22);
   }
-  @keyframes bounceSoft {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(4px); }
+
+  .ball-spin-btn {
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
-  .chevron-bounce {
-    animation: bounceSoft 2s ease-in-out infinite;
+  .ball-spin-btn:hover {
+    transform: scale(1.06);
+  }
+
+  @keyframes pulseRing {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(0, 255, 136, 0.35); }
+    50% { box-shadow: 0 0 0 8px rgba(0, 255, 136, 0); }
+  }
+  .equip-active {
+    animation: pulseRing 2s infinite;
   }
 </style>
 </head>
 <body class="antialiased selection:bg-fuchsia-500 selection:text-white">
-<div class="crt-overlay"></div>
+<canvas id="fxCanvas" aria-hidden="true"></canvas>
+<div class="crt-overlay" id="crtOverlay"></div>
+<div id="shutterFlash" aria-hidden="true"></div>
 
 <!-- Barre supérieure sticky -->
-<header class="sticky top-0 z-40 border-b border-fuchsia-500/40 bg-[#07021a]/90 backdrop-blur-md">
+<header class="sticky top-0 z-40 border-b border-fuchsia-500/40 bg-[#07021a]/88 backdrop-blur-md">
   <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
     <a href="index.html"
-       class="arcade-font inline-flex items-center gap-2.5 rounded-lg border-2 border-cyan-400 bg-cyan-400/10 px-3.5 py-2.5 text-[10px] text-cyan-300 shadow-[0_0_16px_rgba(0,255,255,0.25)] transition hover:bg-cyan-400 hover:text-[#05010f] sm:text-xs">
+       class="arcade-font inline-flex items-center gap-2 rounded-lg border-2 border-cyan-400 bg-cyan-400/10 px-3.5 py-2.5 text-[10px] text-cyan-300 shadow-[0_0_16px_rgba(0,255,255,0.25)] transition hover:-translate-y-0.5 hover:bg-cyan-400 hover:text-[#05010f] sm:text-xs">
       <span>◄</span>
       <span data-i18n="backToGame">RETOUR AU JEU</span>
     </a>
 
-    <div class="hidden text-center md:block">
-      <span class="arcade-font text-xs tracking-wider text-fuchsia-400 drop-shadow-[0_0_8px_rgba(255,0,255,0.6)]" data-i18n="pageTitle">SITES PARTENAIRES</span>
+    <div class="flex items-center gap-2 sm:gap-3">
+      <span class="arcade-font hidden text-[10px] tracking-wider text-fuchsia-400 drop-shadow-[0_0_8px_rgba(255,0,255,0.6)] md:inline" data-i18n="pageTitle">SITES PARTENAIRES</span>
+      <span id="exploreBadge" class="arcade-font rounded-full border border-yellow-300/40 bg-yellow-300/10 px-2.5 py-1 text-[9px] text-yellow-300">★ 0/2</span>
     </div>
 
     <div class="flex items-center gap-2">
@@ -167,16 +223,18 @@
 
   <!-- En-tête Arcade -->
   <div class="mb-10 text-center">
-    <p class="arcade-font mb-3 text-[10px] tracking-widest text-yellow-300 sm:text-xs" data-i18n="arcadeSubtitle">NOLBOWLING • RESEAU & CREATIONS</p>
-    <h1 class="arcade-font text-xl leading-relaxed text-cyan-300 drop-shadow-[0_0_14px_rgba(0,255,255,0.5)] sm:text-3xl" data-i18n="mainHeading">
+    <div class="mb-3 inline-flex items-center rounded-full border border-yellow-300/40 bg-yellow-300/10 px-4 py-1.5">
+      <p class="arcade-font text-[9px] tracking-widest text-yellow-300 sm:text-[10px]" data-i18n="arcadeSubtitle">NOLBOWLING 2.0 • RESEAU &amp; CREATIONS</p>
+    </div>
+    <h1 class="arcade-font text-xl leading-relaxed text-cyan-300 drop-shadow-[0_0_18px_rgba(0,255,255,0.55)] sm:text-3xl" data-i18n="mainHeading">
       SITES PARTENAIRES
     </h1>
   </div>
 
   <!-- =====================================================================
-       PARTENAIRE #1 (TOP) : OATHNET (https://oathnet.org/)
+       PARTENAIRE #1 : OATHNET (https://oathnet.org/)
        ===================================================================== -->
-  <section class="reveal-card is-visible overflow-hidden rounded-2xl border-2 border-violet-500/60 bg-[#070510] shadow-[0_0_55px_rgba(123,77,255,0.26)]">
+  <section id="oathnetSection" class="reveal-card is-visible overflow-hidden rounded-2xl border-2 border-violet-500/60 bg-[#070510] shadow-[0_0_60px_rgba(123,77,255,0.28)]">
 
     <div class="oathnet-bg relative overflow-hidden px-4 pb-16 pt-5 sm:px-8 sm:pb-20 sm:pt-7">
 
@@ -201,8 +259,8 @@
           <span data-i18n="oathNavContact">Contact</span>
         </div>
 
-        <a href="https://oathnet.org/" target="_blank" rel="noopener noreferrer"
-           class="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-violet-200">
+        <a href="https://oathnet.org/" target="_blank" rel="noopener noreferrer" data-visit="oathnet"
+           class="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-950 transition hover:scale-105 hover:bg-violet-200">
           <span data-i18n="visitOathNet">Visiter oathnet.org</span>
           <span>↗</span>
         </a>
@@ -215,9 +273,22 @@
             <span data-i18n="oathHeroTitle1">Vérifier vos comptes avec</span>
             <span class="text-violet-400"> OathNet</span>
           </h2>
-          <p class="mt-3.5 text-sm leading-relaxed text-zinc-400 sm:text-base" data-i18n="oathHeroDesc">
+          <p class="mt-3.5 text-sm leading-relaxed text-zinc-300 sm:text-base" data-i18n="oathHeroDesc">
             Vérifiez si des données exposées sont associées à une adresse e-mail, à un nom d'utilisateur ou à un domaine.
           </p>
+
+          <!-- Carte interactive Boule Officielle OathNet -->
+          <div class="mt-6 flex items-center gap-4 rounded-2xl border border-violet-400/35 bg-[#120d26]/90 p-3.5 shadow-[0_0_28px_rgba(123,77,255,0.2)] backdrop-blur-md">
+            <canvas class="partner-ball-canvas ball-spin-btn h-16 w-16 shrink-0 rounded-full" data-ball="oathnet" data-size="64" title="Clique pour faire tourner !"></canvas>
+            <div class="min-w-0 flex-1">
+              <div class="arcade-font text-[9px] text-violet-300" data-i18n="officialBallLabel">BOULE OFFICIELLE EN JEU</div>
+              <div class="mt-1 text-xs text-zinc-400" data-i18n="oathBallHint">Clique sur la boule ou équipe-la direct !</div>
+              <button type="button" data-equip-skin="9" data-partner="oathnet"
+                      class="equip-btn arcade-font mt-2.5 inline-flex items-center gap-2 rounded-lg border border-violet-400 bg-violet-500/20 px-3 py-2 text-[9px] text-violet-200 transition hover:bg-violet-500 hover:text-white">
+                <span data-i18n="equipBallBtn">🎳 EQUIPER DANS NOLBOWLING</span>
+              </button>
+            </div>
+          </div>
         </div>
 
         <div class="relative flex flex-col items-center justify-center lg:col-span-6">
@@ -225,75 +296,74 @@
             <div class="flex items-center gap-2 rounded-xl border border-white/10 bg-[#120f1d]/90 px-3 py-1.5 backdrop-blur-sm">
               <span class="flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-[11px] font-bold text-white">GH</span>
               <div>
-                <div class="font-semibold text-zinc-200">18 642 <span class="font-normal text-zinc-400" data-i18n="oathExposedUsers">utilisateurs exposés</span></div>
-                <div class="text-[10px] font-medium text-rose-400">164 <span data-i18n="oathExposedEmp">employés exposés</span></div>
+                <div class="font-semibold text-zinc-200"><span class="count-up" data-target="18642" data-format="int">18 642</span> <span class="font-normal text-zinc-400" data-i18n="oathExposedUsers">utilisateurs exposés</span></div>
+                <div class="text-[10px] font-medium text-rose-400"><span class="count-up" data-target="164" data-format="int">164</span> <span data-i18n="oathExposedEmp">employés exposés</span></div>
               </div>
             </div>
 
             <div class="text-right">
-              <div class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">15 Md</div>
+              <div class="text-2xl font-extrabold tracking-tight text-white sm:text-3xl" data-i18n="oathMetricRecords">15 Md</div>
               <div class="flex items-center justify-end gap-1.5 text-[11px] text-zinc-400">
                 <span data-i18n="oathIndexed">enregistrements indexés</span>
                 <span class="inline-flex items-center gap-1 font-medium text-emerald-400">
-                  <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                  <span class="h-1.5 w-1.5 animate-ping rounded-full bg-emerald-400"></span>
                   <span data-i18n="oathLive">En direct</span>
                 </span>
               </div>
-              <div class="text-[10px] text-violet-300">+61,6 M / 7 jours</div>
+              <div class="text-[10px] text-violet-300" data-i18n="oathMetricWeekly">+61,6 M / 7 jours</div>
             </div>
           </div>
 
           <div class="oathnet-shield-float relative my-1 flex items-center justify-center">
+            <div class="shield-scanline"></div>
             <svg class="h-44 w-72 sm:h-48 sm:w-80" viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <ellipse cx="160" cy="100" rx="135" ry="38" transform="rotate(-12 160 100)" stroke="rgba(167,139,250,0.32)" stroke-width="1.2" stroke-dasharray="3 4"/>
-              <ellipse cx="160" cy="100" rx="125" ry="34" transform="rotate(16 160 100)" stroke="rgba(196,181,253,0.28)" stroke-width="1.2" stroke-dasharray="2 5"/>
+              <ellipse cx="160" cy="100" rx="135" ry="38" transform="rotate(-12 160 100)" stroke="rgba(167,139,250,0.35)" stroke-width="1.2" stroke-dasharray="3 4"/>
+              <ellipse cx="160" cy="100" rx="125" ry="34" transform="rotate(16 160 100)" stroke="rgba(196,181,253,0.3)" stroke-width="1.2" stroke-dasharray="2 5"/>
               <circle cx="52" cy="74" r="3.5" fill="#c4b5fd"/>
               <circle cx="272" cy="84" r="3.5" fill="#a78bfa"/>
               <circle cx="226" cy="142" r="2.8" fill="#e9d5ff"/>
-
               <path d="M160 22L218 48V98C218 136 193 165 160 178C127 165 102 136 102 98V48L160 22Z"
-                    fill="rgba(139,92,246,0.14)" stroke="#c4b5fd" stroke-width="3" stroke-dasharray="4 3"/>
+                    fill="rgba(139,92,246,0.16)" stroke="#c4b5fd" stroke-width="3" stroke-dasharray="4 3"/>
               <path d="M160 32L208 54V97C208 129 187 154 160 166C133 154 112 129 112 97V54L160 32Z"
-                    fill="rgba(124,58,237,0.24)" stroke="#e9d5ff" stroke-width="1.8" stroke-dasharray="2 3"/>
-
+                    fill="rgba(124,58,237,0.26)" stroke="#e9d5ff" stroke-width="1.8" stroke-dasharray="2 3"/>
               <path d="M160 24V82L173 96L160 110V176" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-
               <path d="M114 78H138M112 98H144M116 118H138" stroke="#e9d5ff" stroke-width="2.5" stroke-linecap="round"/>
               <circle cx="141" cy="78" r="3.5" fill="#090612" stroke="#ffffff" stroke-width="2"/>
               <circle cx="147" cy="98" r="3.5" fill="#090612" stroke="#ffffff" stroke-width="2"/>
               <circle cx="141" cy="118" r="3.5" fill="#090612" stroke="#ffffff" stroke-width="2"/>
-
               <path d="M196 62L176 82M206 96L184 98L172 114" stroke="#e9d5ff" stroke-width="2.5" stroke-linecap="round"/>
             </svg>
           </div>
 
           <div class="text-center">
-            <div class="text-2xl font-extrabold text-white">277,3 k</div>
+            <div class="text-2xl font-extrabold text-white" data-i18n="oathMetricTrusted">277,3 k</div>
             <div class="text-[11px] text-zinc-400" data-i18n="oathTrusted">utilisateurs de confiance</div>
           </div>
         </div>
       </div>
 
+      <!-- Barre de recherche interactive OathNet -->
       <div class="mx-auto mt-8 max-w-xl">
-        <div class="flex items-center justify-between gap-2 rounded-full border border-white/15 bg-[#12101c]/95 p-1.5 pl-4 shadow-[0_10px_35px_rgba(0,0,0,0.65)]">
-          <div class="flex items-center gap-3 overflow-hidden">
+        <form id="oathSearchForm" class="flex items-center justify-between gap-2 rounded-full border border-white/20 bg-[#12101c]/95 p-1.5 pl-4 shadow-[0_10px_35px_rgba(0,0,0,0.65)] focus-within:border-violet-400 focus-within:shadow-[0_0_24px_rgba(139,92,246,0.4)]">
+          <div class="flex flex-1 items-center gap-3 overflow-hidden">
             <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-violet-300">
               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/>
               </svg>
             </span>
-            <span class="truncate text-xs text-zinc-500 sm:text-sm">Ex. : alex@example.org</span>
+            <input id="oathSearchInput" type="text" placeholder="Ex. : alex@example.org"
+                   class="w-full bg-transparent text-xs text-white placeholder-zinc-500 outline-none sm:text-sm" />
           </div>
-          <a href="https://oathnet.org/" target="_blank" rel="noopener noreferrer"
-             class="shrink-0 rounded-full bg-white px-4 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-violet-200">
+          <button type="submit"
+                  class="shrink-0 rounded-full bg-white px-4 py-2 text-xs font-semibold text-zinc-950 transition hover:scale-105 hover:bg-violet-200">
             <span data-i18n="oathSearchBtn">Rechercher</span> →
-          </a>
-        </div>
+          </button>
+        </form>
 
         <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#0e0c17]/90 px-3 py-2 text-[11px] text-zinc-400">
           <div class="flex items-center gap-1.5">
-            <span class="rounded-full bg-white px-3 py-1 font-semibold text-zinc-950" data-i18n="oathAuto">Automatique</span>
-            <span class="px-2.5 py-1 text-zinc-400" data-i18n="oathManual">Manuel</span>
+            <button type="button" class="oath-mode-pill rounded-full bg-white px-3 py-1 font-semibold text-zinc-950 transition" data-pill="auto" data-i18n="oathAuto">Automatique</button>
+            <button type="button" class="oath-mode-pill rounded-full px-2.5 py-1 text-zinc-400 transition hover:text-white" data-pill="manual" data-i18n="oathManual">Manuel</button>
           </div>
           <div class="flex items-center gap-2">
             <span class="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-zinc-300" data-i18n="oathBatch">Recherche par lot</span>
@@ -310,17 +380,15 @@
         <div class="mb-8 flex flex-col justify-between gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-end">
           <div>
             <span class="inline-block rounded-md border border-violet-400/30 bg-violet-500/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-violet-300">
-              Data Intelligence & OSINT API
+              Data Intelligence &amp; OSINT API
             </span>
-            <h3 class="mt-2 text-2xl font-bold text-white sm:text-3xl" data-i18n="oathWelcomeTitle">
-              Bienvenue sur OathNet
-            </h3>
+            <h3 class="mt-2 text-2xl font-bold text-white sm:text-3xl" data-i18n="oathWelcomeTitle">Bienvenue sur OathNet</h3>
             <p class="mt-1.5 text-sm text-zinc-400" data-i18n="oathWelcomeSub">
               Découvrez la plateforme de renseignement sur les données d’OathNet et ce que vous pouvez construire avec notre API.
             </p>
           </div>
-          <a href="https://oathnet.org/" target="_blank" rel="noopener noreferrer"
-             class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-violet-400/50 bg-violet-600/20 px-5 py-3 text-xs font-bold uppercase tracking-wider text-violet-200 transition hover:bg-violet-500 hover:text-white">
+          <a href="https://oathnet.org/" target="_blank" rel="noopener noreferrer" data-visit="oathnet"
+             class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-violet-400/50 bg-violet-600/20 px-5 py-3 text-xs font-bold uppercase tracking-wider text-violet-200 transition hover:-translate-y-0.5 hover:bg-violet-500 hover:text-white">
             <span data-i18n="oathOpenSite">Accéder à OathNet</span>
             <span>↗</span>
           </a>
@@ -351,11 +419,9 @@
           </ul>
         </div>
 
-        <h4 class="mb-4 text-sm font-bold uppercase tracking-wider text-zinc-400" data-i18n="oathCapHeading">
-          Capacités de la plateforme
-        </h4>
+        <h4 class="mb-4 text-sm font-bold uppercase tracking-wider text-zinc-400" data-i18n="oathCapHeading">Capacités de la plateforme</h4>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div class="rounded-xl border border-violet-500/25 bg-[#0e0b1d] p-5 transition hover:border-violet-400/60">
+          <div class="spot-card rounded-xl border border-violet-500/25 bg-[#0e0b1d] p-5 transition hover:-translate-y-1 hover:border-violet-400/70" style="--spot-col:rgba(167,139,250,0.22)">
             <div class="mb-2 flex items-center gap-2 text-base font-bold text-white">
               <span class="h-2.5 w-2.5 rounded-full bg-violet-400"></span>
               <span data-i18n="cap1Title">Base de données de fuites (Breach Database)</span>
@@ -364,8 +430,7 @@
               Recherchez dans de vastes ensembles de données compromises par e-mail, domaine, nom d’utilisateur, mot de passe, téléphone, nom de base et plus encore.
             </p>
           </div>
-
-          <div class="rounded-xl border border-violet-500/25 bg-[#0e0b1d] p-5 transition hover:border-violet-400/60">
+          <div class="spot-card rounded-xl border border-violet-500/25 bg-[#0e0b1d] p-5 transition hover:-translate-y-1 hover:border-fuchsia-400/70" style="--spot-col:rgba(232,121,249,0.22)">
             <div class="mb-2 flex items-center gap-2 text-base font-bold text-white">
               <span class="h-2.5 w-2.5 rounded-full bg-fuchsia-400"></span>
               <span data-i18n="cap2Title">Journaux de Stealers (Stealer Logs)</span>
@@ -374,8 +439,7 @@
               Explorez les enregistrements d’identifiants, pivotez vers les manifestes des victimes, inspectez les fichiers et téléchargez les archives.
             </p>
           </div>
-
-          <div class="rounded-xl border border-violet-500/25 bg-[#0e0b1d] p-5 transition hover:border-violet-400/60">
+          <div class="spot-card rounded-xl border border-violet-500/25 bg-[#0e0b1d] p-5 transition hover:-translate-y-1 hover:border-emerald-400/70" style="--spot-col:rgba(52,211,153,0.22)">
             <div class="mb-2 flex items-center gap-2 text-base font-bold text-white">
               <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
               <span data-i18n="cap3Title">Scanners automatisés</span>
@@ -384,8 +448,7 @@
               Surveillez les nouvelles données de stealers ou de fuites indexées et recevez des alertes par e-mail, Discord ou webhooks personnalisés.
             </p>
           </div>
-
-          <div class="rounded-xl border border-violet-500/25 bg-[#0e0b1d] p-5 transition hover:border-violet-400/60">
+          <div class="spot-card rounded-xl border border-violet-500/25 bg-[#0e0b1d] p-5 transition hover:-translate-y-1 hover:border-cyan-400/70" style="--spot-col:rgba(34,211,238,0.22)">
             <div class="mb-2 flex items-center gap-2 text-base font-bold text-white">
               <span class="h-2.5 w-2.5 rounded-full bg-cyan-400"></span>
               <span data-i18n="cap4Title">Recherches OSINT (OSINT Lookups)</span>
@@ -399,18 +462,15 @@
     </div>
   </section>
 
-  <!-- =====================================================================
-       ANIMATION DE TRANSITION ENTRE LES DEUX UNIVERS
-       ===================================================================== -->
+  <!-- Faisceau lumineux de transition -->
   <div class="partner-transition-beam" aria-hidden="true">
     <div class="beam-spark"></div>
   </div>
 
   <!-- =====================================================================
        PARTENAIRE #2 : CORALENS PRODUCTION (https://coralens-production.com)
-       Lentille identique à celle de la boule CoraLens dans index.html
        ===================================================================== -->
-  <section id="coralensSection" class="reveal-card overflow-hidden rounded-2xl border-2 border-amber-500/50 bg-[#141617] shadow-[0_0_50px_rgba(255,140,66,0.22)]">
+  <section id="coralensSection" class="reveal-card overflow-hidden rounded-2xl border-2 border-amber-500/55 bg-[#141617] shadow-[0_0_55px_rgba(255,140,66,0.26)]">
 
     <div class="coralens-hero-bg relative px-5 pb-10 pt-5 sm:px-8 sm:pb-12 sm:pt-6">
 
@@ -429,16 +489,16 @@
           <span class="hidden sm:inline" data-i18n="coraNavVideos">Vidéos</span>
           <span class="hidden sm:inline" data-i18n="coraNavPhotos">Photos</span>
           <span class="hidden sm:inline" data-i18n="coraNavAbout">À propos</span>
-          <a href="https://coralens-production.com" target="_blank" rel="noopener noreferrer"
-             class="rounded-full bg-[#95d5b2] px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-zinc-950 transition hover:bg-[#b7e4c7]">
+          <a href="https://coralens-production.com" target="_blank" rel="noopener noreferrer" data-visit="coralens"
+             class="rounded-full bg-[#95d5b2] px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-zinc-950 transition hover:scale-105 hover:bg-[#b7e4c7]">
             CONTACT
           </a>
         </div>
       </div>
 
-      <!-- Contenu Hero CoraLens Production + lentille identique à la boule à droite -->
-      <div class="mx-auto grid max-w-4xl grid-cols-1 items-center gap-8 py-4 sm:py-8 lg:grid-cols-12">
-        <div class="lg:col-span-8">
+      <!-- Hero CoraLens + Lentille interactive cliquable (flash appareil photo !) -->
+      <div class="mx-auto grid max-w-4xl grid-cols-1 items-center gap-8 py-4 sm:py-6 lg:grid-cols-12">
+        <div class="lg:col-span-7">
           <h2 class="text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
             CoraLens <span class="coralens-gradient-text">Production,</span>
           </h2>
@@ -449,167 +509,353 @@
             « J'ai toujours admiré les belles images, les histoires bien racontées. Aujourd'hui, c'est ce que j'essaie de faire à mon tour, avec la même exigence, projet après projet. Et rien ne me fait autant vibrer qu'un projet qui prend vie sous mes yeux. »
           </p>
 
-          <div class="mt-8 flex flex-wrap items-center gap-4">
-            <a href="https://coralens-production.com" target="_blank" rel="noopener noreferrer"
-               class="coralens-btn-outline inline-flex items-center gap-2.5 px-6 py-3 text-xs font-bold uppercase tracking-widest text-amber-400 transition hover:scale-[1.03] hover:text-amber-300">
+          <div class="mt-7 flex flex-wrap items-center gap-4">
+            <a href="https://coralens-production.com" target="_blank" rel="noopener noreferrer" data-visit="coralens"
+               class="coralens-btn-outline inline-flex items-center gap-2.5 px-6 py-3 text-xs font-bold uppercase tracking-widest text-amber-400 transition hover:scale-105 hover:text-amber-300">
               <span data-i18n="coraCta">J'AI UN PROJET</span>
               <span>↗</span>
             </a>
-            <a href="https://coralens-production.com" target="_blank" rel="noopener noreferrer"
+            <a href="https://coralens-production.com" target="_blank" rel="noopener noreferrer" data-visit="coralens"
                class="text-xs font-medium text-zinc-400 underline decoration-amber-400/50 underline-offset-4 transition hover:text-white">
               coralens-production.com
             </a>
           </div>
         </div>
 
-        <div class="hidden items-center justify-center lg:col-span-4 lg:flex">
-          <div class="relative flex h-44 w-44 items-center justify-center rounded-full border border-amber-400/25 bg-black/25 shadow-[0_0_45px_rgba(255,111,30,0.2)] backdrop-blur-sm">
-            <canvas class="coralens-lens-canvas h-32 w-32 rounded-full" data-size="128" aria-label="Lentille CoraLens"></canvas>
+        <div class="flex flex-col items-center justify-center gap-4 lg:col-span-5">
+          <button type="button" id="shutterLensBtn"
+                  class="group relative flex h-44 w-44 cursor-pointer items-center justify-center rounded-full border border-amber-400/35 bg-black/30 shadow-[0_0_50px_rgba(255,111,30,0.28)] backdrop-blur-sm transition hover:scale-105 hover:border-amber-300"
+                  title="Clique pour déclencher l'obturateur !">
+            <canvas class="coralens-lens-canvas h-32 w-32 rounded-full transition-transform duration-500 group-hover:rotate-45" data-size="128" aria-label="Lentille CoraLens"></canvas>
+            <span class="arcade-font absolute -bottom-3 rounded-full border border-amber-400/50 bg-[#1a120a] px-3 py-1 text-[8px] text-amber-300" data-i18n="shutterHint">📸 CLICK SHUTTER</span>
+          </button>
+
+          <!-- Carte interactive Boule Officielle CoraLens -->
+          <div class="mt-3 flex w-full max-w-xs items-center gap-3 rounded-2xl border border-amber-400/35 bg-black/45 p-3 backdrop-blur-md">
+            <canvas class="partner-ball-canvas ball-spin-btn h-14 w-14 shrink-0 rounded-full" data-ball="coralens" data-size="56" title="Clique pour faire tourner !"></canvas>
+            <div class="min-w-0 flex-1">
+              <div class="arcade-font text-[8px] text-amber-300" data-i18n="officialBallLabel">BOULE OFFICIELLE EN JEU</div>
+              <button type="button" data-equip-skin="8" data-partner="coralens"
+                      class="equip-btn arcade-font mt-2 inline-flex items-center gap-1.5 rounded-lg border border-amber-400 bg-amber-500/20 px-2.5 py-2 text-[8.5px] text-amber-200 transition hover:bg-amber-500 hover:text-zinc-950">
+                <span data-i18n="equipBallBtn">🎳 EQUIPER DANS NOLBOWLING</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="mt-8 flex justify-center">
-        <span class="chevron-bounce inline-flex items-center gap-1.5 rounded-full bg-[#95d5b2] px-4 py-1 text-xs font-extrabold tracking-widest text-zinc-950">
-          v v v
-        </span>
+      <!-- 3 Piliers créatifs CoraLens -->
+      <div class="mx-auto mt-8 grid max-w-4xl grid-cols-1 gap-4 border-t border-white/10 pt-8 sm:grid-cols-3">
+        <div class="spot-card rounded-xl border border-amber-500/25 bg-black/35 p-4 transition hover:-translate-y-1 hover:border-amber-400/60" style="--spot-col:rgba(255,140,66,0.22)">
+          <div class="mb-1.5 text-lg">🎬</div>
+          <div class="text-sm font-bold text-white" data-i18n="coraPillar1Title">Vidéo &amp; Montage</div>
+          <p class="mt-1 text-xs leading-relaxed text-zinc-400" data-i18n="coraPillar1Desc">Clips, films promotionnels et récits dynamiques pensés pour captiver dès la première seconde.</p>
+        </div>
+        <div class="spot-card rounded-xl border border-amber-500/25 bg-black/35 p-4 transition hover:-translate-y-1 hover:border-amber-400/60" style="--spot-col:rgba(255,183,3,0.22)">
+          <div class="mb-1.5 text-lg">📷</div>
+          <div class="text-sm font-bold text-white" data-i18n="coraPillar2Title">Photographie</div>
+          <p class="mt-1 text-xs leading-relaxed text-zinc-400" data-i18n="coraPillar2Desc">Portraits, événements et mises en lumière soignées avec une signature visuelle cinématographique.</p>
+        </div>
+        <div class="spot-card rounded-xl border border-amber-500/25 bg-black/35 p-4 transition hover:-translate-y-1 hover:border-emerald-400/60" style="--spot-col:rgba(149,213,178,0.22)">
+          <div class="mb-1.5 text-lg">✨</div>
+          <div class="text-sm font-bold text-white" data-i18n="coraPillar3Title">Direction Artistique</div>
+          <p class="mt-1 text-xs leading-relaxed text-zinc-400" data-i18n="coraPillar3Desc">De l'idée initiale jusqu'à l'étalonnage final, chaque détail donne vie à votre identité.</p>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- Pied de page -->
   <footer class="mt-12 flex flex-col items-center justify-center gap-4 border-t border-white/10 pt-8 text-center">
-    <a href="index.html"
-       class="arcade-font inline-flex items-center gap-3 rounded-xl border-2 border-yellow-300 bg-yellow-300/15 px-6 py-3.5 text-xs text-yellow-300 shadow-[0_0_24px_rgba(255,255,0,0.25)] transition hover:bg-yellow-300 hover:text-[#05010f]">
-      <span>◄</span>
-      <span data-i18n="backToGame">RETOUR AU JEU</span>
-    </a>
-    <p class="text-xs text-zinc-500">NolBowling • Synthwave Arcade Edition</p>
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <a href="index.html"
+         class="arcade-font inline-flex items-center gap-2.5 rounded-xl border-2 border-yellow-300 bg-yellow-300/15 px-6 py-3.5 text-xs text-yellow-300 shadow-[0_0_24px_rgba(255,255,0,0.25)] transition hover:-translate-y-0.5 hover:bg-yellow-300 hover:text-[#05010f]">
+        <span>◄</span>
+        <span data-i18n="backToGame">RETOUR AU JEU</span>
+      </a>
+      <a href="mentions-legales.html"
+         class="arcade-font inline-flex items-center gap-2 rounded-xl border-2 border-fuchsia-400 bg-fuchsia-500/15 px-5 py-3.5 text-[10px] text-fuchsia-300 transition hover:-translate-y-0.5 hover:bg-fuchsia-500 hover:text-[#05010f]">
+        <span data-i18n="legalLink">MENTIONS LEGALES</span>
+      </a>
+    </div>
+    <p class="text-xs text-zinc-500">NolBowling 2.0 • Synthwave Arcade Edition</p>
   </footer>
 </main>
 
+<script src="js/balls.js"></script>
 <script>
 (() => {
   'use strict';
 
-  /* Rendu exact de la lentille de la boule CoraLens (index.html) */
+  // Synchronisation CRT depuis NolBowling 2.0
+  let stats = null;
+  try {
+    stats = JSON.parse(localStorage.getItem('nb_stats_v2') || 'null');
+    if (stats && stats.crt === false) document.getElementById('crtOverlay').classList.add('off');
+  } catch (e) {}
+
+  // Audio arcade léger
+  let actx = null;
+  function blip(freq = 580, dur = 0.08, type = 'triangle', vol = 0.05) {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!actx) actx = new Ctx();
+      if (actx.state === 'suspended') actx.resume().catch(() => {});
+      const o = actx.createOscillator();
+      const g = actx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, actx.currentTime);
+      g.gain.setValueAtTime(vol, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + dur);
+    } catch (e) {}
+  }
+  function fanfare() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => blip(f, 0.12, 'triangle', 0.06), i * 55));
+  }
+
+  // Canvas d'arrière-plan (étoiles + confettis néon)
+  const fxCv = document.getElementById('fxCanvas');
+  const fctx = fxCv.getContext('2d');
+  let fw = 0, fh = 0, stars = [], confetti = [];
+
+  function resizeFx() {
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    fw = window.innerWidth; fh = window.innerHeight;
+    fxCv.width = Math.round(fw * dpr); fxCv.height = Math.round(fh * dpr);
+    fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    stars = Array.from({ length: 48 }, () => ({
+      x: Math.random() * fw, y: Math.random() * fh, r: Math.random() * 1.6 + 0.5, ph: Math.random() * 6.28
+    }));
+  }
+  window.addEventListener('resize', resizeFx);
+  resizeFx();
+
+  function spawnConfetti(x, y, colors = ['#00ffff', '#ff00ff', '#ffdd00', '#00ff88']) {
+    for (let i = 0; i < 36; i++) {
+      const a = Math.random() * 6.283;
+      const sp = 2.5 + Math.random() * 6.5;
+      confetti.push({
+        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2.2,
+        c: colors[i % colors.length], s: 3 + Math.random() * 4, l: 55 + Math.random() * 30
+      });
+    }
+  }
+
+  let fxTick = 0;
+  function animFx() {
+    fxTick++;
+    fctx.clearRect(0, 0, fw, fh);
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
+      const a = 0.2 + 0.55 * Math.abs(Math.sin(fxTick * 0.02 + s.ph));
+      fctx.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`;
+      fctx.fillRect(s.x, s.y, s.r, s.r);
+    }
+    for (let i = confetti.length - 1; i >= 0; i--) {
+      const p = confetti[i];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.14; p.l--;
+      fctx.globalAlpha = Math.max(0, Math.min(1, p.l / 35));
+      fctx.fillStyle = p.c;
+      fctx.fillRect(p.x, p.y, p.s, p.s);
+      if (p.l <= 0) confetti.splice(i, 1);
+    }
+    fctx.globalAlpha = 1;
+    requestAnimationFrame(animFx);
+  }
+  requestAnimationFrame(animFx);
+
+  // Spotlight souris sur les cartes .spot-card
+  document.querySelectorAll('.spot-card').forEach(card => {
+    card.addEventListener('pointermove', e => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+
+  // Rendu exact de la lentille CoraLens
   function drawCoraLensExact(ctx, size) {
-    const r = size * 0.48;
-    const cx = size / 2;
-    const cy = size / 2;
-
+    const r = size * 0.48, cx = size / 2, cy = size / 2;
     ctx.clearRect(0, 0, size, size);
-    ctx.save();
-    ctx.translate(cx, cy);
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(0, 0, r, 0, Math.PI * 2);
-    ctx.clip();
-
+    ctx.save(); ctx.translate(cx, cy);
+    ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.clip();
     const cGr = ctx.createRadialGradient(-r * 0.28, -r * 0.32, r * 0.08, 0, 0, r);
-    cGr.addColorStop(0, '#ffb870');
-    cGr.addColorStop(0.5, '#ff6f1e');
-    cGr.addColorStop(1, '#7a2200');
-    ctx.fillStyle = cGr;
-    ctx.fillRect(-r, -r, r * 2, r * 2);
+    cGr.addColorStop(0, '#ffb870'); cGr.addColorStop(0.5, '#ff6f1e'); cGr.addColorStop(1, '#7a2200');
+    ctx.fillStyle = cGr; ctx.fillRect(-r, -r, r * 2, r * 2);
 
-    const apR = r * 0.72;
-    const innerR = apR * 0.46;
-    const bladeCol = '#ffffff';
-    const lineCol = '#6e1e00';
-
-    ctx.save();
-    ctx.strokeStyle = bladeCol;
-    ctx.lineWidth = r * 0.048;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.arc(0, 0, apR, 0.52, Math.PI * 2 - 0.52);
-    ctx.stroke();
-
+    const apR = r * 0.72, innerR = apR * 0.46;
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = r * 0.048; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(0, 0, apR, 0.52, Math.PI * 2 - 0.52); ctx.stroke();
     ctx.lineWidth = r * 0.032;
-    ctx.beginPath();
-    ctx.arc(0, 0, apR * 0.89, 0.55, Math.PI * 2 - 0.55);
-    ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, apR * 0.89, 0.55, Math.PI * 2 - 0.55); ctx.stroke();
 
-    const numBlades = 7;
-    const startA = 0.62;
-    const endA = Math.PI * 2 - 0.58;
-    const stepA = (endA - startA) / numBlades;
-
+    const numBlades = 7, startA = 0.62, endA = Math.PI * 2 - 0.58, stepA = (endA - startA) / numBlades;
     for (let b = 0; b < numBlades; b++) {
-      const a1 = startA + b * stepA;
-      const a2 = a1 + stepA * 0.94;
-      const ia1 = a1 - 0.32;
-      const ia2 = a2 - 0.32;
-
-      const rOut = apR * 0.83;
-      const ox1 = Math.cos(a1) * rOut;
-      const oy1 = Math.sin(a1) * rOut;
-      const ox2 = Math.cos(a2) * rOut;
-      const oy2 = Math.sin(a2) * rOut;
-
-      const ix1 = Math.cos(ia1) * innerR;
-      const iy1 = Math.sin(ia1) * innerR;
-      const ix2 = Math.cos(ia2) * innerR;
-      const iy2 = Math.sin(ia2) * innerR;
-
+      const a1 = startA + b * stepA, a2 = a1 + stepA * 0.94, ia1 = a1 - 0.32, ia2 = a2 - 0.32, rOut = apR * 0.83;
+      const ox1 = Math.cos(a1) * rOut, oy1 = Math.sin(a1) * rOut, ox2 = Math.cos(a2) * rOut, oy2 = Math.sin(a2) * rOut;
+      const ix1 = Math.cos(ia1) * innerR, iy1 = Math.sin(ia1) * innerR, ix2 = Math.cos(ia2) * innerR, iy2 = Math.sin(ia2) * innerR;
       ctx.beginPath();
       ctx.moveTo(ox1, oy1);
       ctx.arc(0, 0, rOut, a1, a2);
-      ctx.quadraticCurveTo(
-        (ox2 + ix2) * 0.52 - Math.sin(a2) * r * 0.06,
-        (oy2 + iy2) * 0.52 + Math.cos(a2) * r * 0.06,
-        ix2,
-        iy2
-      );
+      ctx.quadraticCurveTo((ox2 + ix2) * 0.52 - Math.sin(a2) * r * 0.06, (oy2 + iy2) * 0.52 + Math.cos(a2) * r * 0.06, ix2, iy2);
       ctx.arc(0, 0, innerR, ia2, ia1, true);
-      ctx.quadraticCurveTo(
-        (ox1 + ix1) * 0.52 - Math.sin(a1) * r * 0.06,
-        (oy1 + iy1) * 0.52 + Math.cos(a1) * r * 0.06,
-        ox1,
-        oy1
-      );
+      ctx.quadraticCurveTo((ox1 + ix1) * 0.52 - Math.sin(a1) * r * 0.06, (oy1 + iy1) * 0.52 + Math.cos(a1) * r * 0.06, ox1, oy1);
       ctx.closePath();
-
-      ctx.fillStyle = bladeCol;
-      ctx.fill();
-      ctx.strokeStyle = lineCol;
-      ctx.lineWidth = r * 0.028;
-      ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.fill();
+      ctx.strokeStyle = '#6e1e00'; ctx.lineWidth = r * 0.028; ctx.stroke();
     }
     ctx.restore();
-
-    ctx.restore();
-
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.52)';
-    ctx.lineWidth = Math.max(1.2, r * 0.04);
-    ctx.beginPath();
-    ctx.arc(0, 0, r - 1, 0, Math.PI * 2);
-    ctx.stroke();
-
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.52)'; ctx.lineWidth = Math.max(1.2, r * 0.04);
+    ctx.beginPath(); ctx.arc(0, 0, r - 1, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
   }
 
   document.querySelectorAll('.coralens-lens-canvas').forEach(cvs => {
     const cssSize = Number(cvs.getAttribute('data-size')) || 64;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    cvs.width = Math.round(cssSize * dpr);
-    cvs.height = Math.round(cssSize * dpr);
+    cvs.width = Math.round(cssSize * dpr); cvs.height = Math.round(cssSize * dpr);
     const ctx = cvs.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawCoraLensExact(ctx, cssSize);
   });
 
+  // Boules officielles interactives (tournent en continu + boost au clic !)
+  const ballWidgets = [];
+  document.querySelectorAll('.partner-ball-canvas').forEach(cvs => {
+    const cssSize = Number(cvs.getAttribute('data-size')) || 64;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    cvs.width = Math.round(cssSize * dpr); cvs.height = Math.round(cssSize * dpr);
+    const ctx = cvs.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const item = { cvs, ctx, size: cssSize, type: cvs.getAttribute('data-ball'), rot: 0, vel: 0.014 };
+    cvs.addEventListener('click', e => {
+      item.vel = 0.26;
+      blip(740, 0.08, 'sine');
+      spawnConfetti(e.clientX, e.clientY, item.type === 'oathnet' ? ['#7b4dff', '#c4b5fd', '#ffffff'] : ['#ff7b29', '#ffb703', '#95d5b2']);
+    });
+    ballWidgets.push(item);
+  });
+
+  function animBalls() {
+    if (window.NB_BALLS) {
+      for (let i = 0; i < ballWidgets.length; i++) {
+        const b = ballWidgets[i];
+        b.rot += b.vel;
+        b.vel = 0.014 + (b.vel - 0.014) * 0.94;
+        b.ctx.clearRect(0, 0, b.size, b.size);
+        window.NB_BALLS.drawSpecialBallSurface(b.ctx, b.size / 2, b.size / 2, b.size * 0.46, b.rot, b.type, false);
+      }
+    }
+    requestAnimationFrame(animBalls);
+  }
+  requestAnimationFrame(animBalls);
+
+  // Suivi exploration partenaires (0/2 -> 2/2)
+  const visited = new Set();
+  const exploreBadge = document.getElementById('exploreBadge');
+  function markExplored(key) {
+    if (visited.has(key)) return;
+    visited.add(key);
+    if (exploreBadge) {
+      exploreBadge.textContent = `★ ${visited.size}/2`;
+      if (visited.size === 2) {
+        exploreBadge.classList.add('border-emerald-400', 'bg-emerald-500/20', 'text-emerald-300');
+      }
+    }
+  }
+  document.querySelectorAll('[data-visit]').forEach(el => {
+    el.addEventListener('click', () => markExplored(el.getAttribute('data-visit')));
+  });
+
+  // Boutons "Équiper dans NolBowling" (sauvegarde directe dans nb_stats_v2)
+  function refreshEquipButtons() {
+    let curSkin = 0;
+    try {
+      const s = JSON.parse(localStorage.getItem('nb_stats_v2') || 'null');
+      if (s && Number.isInteger(s.skin)) curSkin = s.skin;
+    } catch (e) {}
+    const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.fr;
+    document.querySelectorAll('.equip-btn').forEach(btn => {
+      const targetSkin = Number(btn.getAttribute('data-equip-skin'));
+      const equipped = curSkin === targetSkin;
+      btn.classList.toggle('equip-active', equipped);
+      btn.innerHTML = equipped
+        ? `<span>${dict.equippedBallBtn}</span>`
+        : `<span>${dict.equipBallBtn}</span>`;
+    });
+  }
+
+  document.querySelectorAll('.equip-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const targetSkin = Number(btn.getAttribute('data-equip-skin'));
+      const partner = btn.getAttribute('data-partner');
+      try {
+        const s = JSON.parse(localStorage.getItem('nb_stats_v2') || '{}');
+        s.skin = targetSkin;
+        localStorage.setItem('nb_stats_v2', JSON.stringify(s));
+      } catch (err) {}
+      markExplored(partner);
+      fanfare();
+      spawnConfetti(e.clientX, e.clientY, partner === 'oathnet' ? ['#7b4dff', '#00ffff', '#ffffff'] : ['#ff8c42', '#ffdd00', '#95d5b2']);
+      refreshEquipButtons();
+    });
+  });
+
+  // Interaction barre de recherche & pills OathNet
+  document.querySelectorAll('.oath-mode-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      blip(620, 0.05);
+      document.querySelectorAll('.oath-mode-pill').forEach(p => {
+        p.classList.remove('bg-white', 'font-semibold', 'text-zinc-950');
+        p.classList.add('text-zinc-400');
+      });
+      pill.classList.add('bg-white', 'font-semibold', 'text-zinc-950');
+      pill.classList.remove('text-zinc-400');
+    });
+  });
+
+  document.getElementById('oathSearchForm').addEventListener('submit', e => {
+    e.preventDefault();
+    markExplored('oathnet');
+    blip(840, 0.08, 'sine');
+    window.open('https://oathnet.org/', '_blank', 'noopener,noreferrer');
+  });
+
+  // Déclencheur appareil photo CoraLens
+  const shutterFlash = document.getElementById('shutterFlash');
+  document.getElementById('shutterLensBtn').addEventListener('click', e => {
+    markExplored('coralens');
+    blip(1200, 0.04, 'square', 0.04);
+    setTimeout(() => blip(360, 0.06, 'triangle', 0.04), 45);
+    shutterFlash.style.transition = 'none';
+    shutterFlash.style.opacity = '0.55';
+    requestAnimationFrame(() => {
+      shutterFlash.style.transition = 'opacity 0.42s ease-out';
+      shutterFlash.style.opacity = '0';
+    });
+    spawnConfetti(e.clientX, e.clientY, ['#ffb703', '#fb8500', '#95d5b2', '#ffffff']);
+  });
+
+  // Traductions complètes FR / EN / ES-MX
   const LANGS = ['fr', 'en', 'es'];
   const LANG_TAG = { fr: 'FR', en: 'EN', es: 'MX' };
 
   const TRANSLATIONS = {
     fr: {
+      docTitle: 'NolBowling 2.0 - Sites Partenaires',
       backToGame: 'RETOUR AU JEU',
+      legalLink: 'MENTIONS LEGALES',
       pageTitle: 'SITES PARTENAIRES',
-      arcadeSubtitle: 'NOLBOWLING • RESEAU & CREATIONS',
+      arcadeSubtitle: 'NOLBOWLING 2.0 • RESEAU & CREATIONS',
       mainHeading: 'SITES PARTENAIRES',
+      heroLead: 'Découvre les univers partenaires de NolBowling — et équipe directement leurs boules officielles dans ta prochaine partie !',
+      officialBallLabel: 'BOULE OFFICIELLE EN JEU',
+      oathBallHint: 'Clique sur la boule ou équipe-la direct !',
+      equipBallBtn: '🎳 EQUIPER DANS NOLBOWLING',
+      equippedBallBtn: '✓ EQUIPEE POUR TA PARTIE !',
       topPartnerBadge: 'TOP PARTENAIRE',
       oathNavHome: 'Accueil',
       oathNavPricing: 'Tarifs',
@@ -619,6 +865,9 @@
       oathHeroDesc: 'Vérifiez si des données exposées sont associées à une adresse e-mail, à un nom d’utilisateur ou à un domaine.',
       oathExposedUsers: 'utilisateurs exposés',
       oathExposedEmp: 'employés exposés',
+      oathMetricRecords: '15 Md',
+      oathMetricWeekly: '+61,6 M / 7 jours',
+      oathMetricTrusted: '277,3 k',
       oathIndexed: 'enregistrements indexés',
       oathLive: 'En direct',
       oathTrusted: 'utilisateurs de confiance',
@@ -651,13 +900,27 @@
       coraNavAbout: 'À propos',
       coraSubtitle: 'Mise en lumière sur vos objectifs',
       coraQuote: '« J’ai toujours admiré les belles images, les histoires bien racontées. Aujourd’hui, c’est ce que j’essaie de faire à mon tour, avec la même exigence, projet après projet. Et rien ne me fait autant vibrer qu’un projet qui prend vie sous mes yeux. »',
-      coraCta: 'J’AI UN PROJET'
+      coraCta: 'J’AI UN PROJET',
+      shutterHint: '📸 CLIQUE LENTILLE',
+      coraPillar1Title: 'Vidéo & Montage',
+      coraPillar1Desc: 'Clips, films promotionnels et récits dynamiques pensés pour captiver dès la première seconde.',
+      coraPillar2Title: 'Photographie',
+      coraPillar2Desc: 'Portraits, événements et mises en lumière soignées avec une signature visuelle cinématographique.',
+      coraPillar3Title: 'Direction Artistique',
+      coraPillar3Desc: 'De l’idée initiale jusqu’à l’étalonnage final, chaque détail donne vie à votre identité.'
     },
     en: {
+      docTitle: 'NolBowling 2.0 - Partner Sites',
       backToGame: 'BACK TO GAME',
+      legalLink: 'LEGAL NOTICE',
       pageTitle: 'PARTNER SITES',
-      arcadeSubtitle: 'NOLBOWLING • NETWORK & CREATIONS',
+      arcadeSubtitle: 'NOLBOWLING 2.0 • NETWORK & CREATIONS',
       mainHeading: 'PARTNER SITES',
+      heroLead: 'Explore NolBowling’s partner universes — and equip their official bowling balls straight into your next match!',
+      officialBallLabel: 'OFFICIAL IN-GAME BALL',
+      oathBallHint: 'Click the ball to spin or equip it now!',
+      equipBallBtn: '🎳 EQUIP IN NOLBOWLING',
+      equippedBallBtn: '✓ EQUIPPED FOR YOUR MATCH!',
       topPartnerBadge: 'TOP PARTNER',
       oathNavHome: 'Home',
       oathNavPricing: 'Pricing',
@@ -667,6 +930,9 @@
       oathHeroDesc: 'Check if exposed data is associated with an email address, username, or domain.',
       oathExposedUsers: 'exposed users',
       oathExposedEmp: 'exposed employees',
+      oathMetricRecords: '15 B',
+      oathMetricWeekly: '+61.6M / 7 days',
+      oathMetricTrusted: '277.3k',
       oathIndexed: 'indexed records',
       oathLive: 'Live',
       oathTrusted: 'trusted users',
@@ -699,13 +965,27 @@
       coraNavAbout: 'About',
       coraSubtitle: 'Bringing your vision into focus',
       coraQuote: '“I have always admired beautiful visuals and well-told stories. Today, that is what I strive to create myself, with the same high standards, project after project. Nothing excites me more than watching a project come to life before my eyes.”',
-      coraCta: 'I HAVE A PROJECT'
+      coraCta: 'I HAVE A PROJECT',
+      shutterHint: '📸 CLICK SHUTTER',
+      coraPillar1Title: 'Video & Editing',
+      coraPillar1Desc: 'Music videos, promos and dynamic visual stories crafted to captivate from the first frame.',
+      coraPillar2Title: 'Photography',
+      coraPillar2Desc: 'Portraits, events and lighting tailored with a crisp cinematic signature.',
+      coraPillar3Title: 'Art Direction',
+      coraPillar3Desc: 'From initial concept to final color grading, every detail brings your vision to life.'
     },
     es: {
+      docTitle: 'NolBowling 2.0 - Sitios Asociados',
       backToGame: 'VOLVER AL JUEGO',
+      legalLink: 'AVISO LEGAL',
       pageTitle: 'SITIOS ASOCIADOS',
-      arcadeSubtitle: 'NOLBOWLING • RED Y CREACIONES',
+      arcadeSubtitle: 'NOLBOWLING 2.0 • RED Y CREACIONES',
       mainHeading: 'SITIOS ASOCIADOS',
+      heroLead: 'Descubre los universos asociados de NolBowling y equipa sus bolas oficiales directamente en tu próxima partida.',
+      officialBallLabel: 'BOLA OFICIAL EN EL JUEGO',
+      oathBallHint: '¡Toca la bola para girarla o equípala ya!',
+      equipBallBtn: '🎳 EQUIPAR EN NOLBOWLING',
+      equippedBallBtn: '✓ ¡EQUIPADA PARA TU PARTIDA!',
       topPartnerBadge: 'SOCIO DESTACADO',
       oathNavHome: 'Inicio',
       oathNavPricing: 'Precios',
@@ -715,6 +995,9 @@
       oathHeroDesc: 'Comprueba si existen datos expuestos asociados a un correo electrónico, nombre de usuario o dominio.',
       oathExposedUsers: 'usuarios expuestos',
       oathExposedEmp: 'empleados expuestos',
+      oathMetricRecords: '15 mil M',
+      oathMetricWeekly: '+61,6 M / 7 días',
+      oathMetricTrusted: '277,3 k',
       oathIndexed: 'registros indexados',
       oathLive: 'En vivo',
       oathTrusted: 'usuarios de confianza',
@@ -747,7 +1030,14 @@
       coraNavAbout: 'Acerca de',
       coraSubtitle: 'Iluminando tus objetivos',
       coraQuote: '« Siempre he admirado las buenas imágenes y las historias bien contadas. Hoy es lo que intento hacer a mi vez, con la misma exigencia, proyecto tras proyecto. Nada me emociona tanto como ver cobrar vida un proyecto ante mis ojos. »',
-      coraCta: 'TENGO UN PROYECTO'
+      coraCta: 'TENGO UN PROYECTO',
+      shutterHint: '📸 DISPARAR LENTE',
+      coraPillar1Title: 'Video y Montaje',
+      coraPillar1Desc: 'Clips, videos promocionales e historias dinámicas creadas para cautivar desde el primer segundo.',
+      coraPillar2Title: 'Fotografía',
+      coraPillar2Desc: 'Retratos, eventos e iluminación cuidada con una firma visual cinematográfica.',
+      coraPillar3Title: 'Dirección Artística',
+      coraPillar3Desc: 'Desde la idea inicial hasta el etalonaje final, cada detalle da vida a tu identidad.'
     }
   };
 
@@ -762,33 +1052,32 @@
   } catch (e) {}
 
   const langBtn = document.getElementById('langBtn');
-
   function applyTranslations() {
     const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.fr;
     document.documentElement.lang = currentLang === 'es' ? 'es-MX' : currentLang;
+    document.title = dict.docTitle;
     langBtn.textContent = LANG_TAG[currentLang];
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const key = el.getAttribute('data-i18n');
       if (dict[key]) el.textContent = dict[key];
     });
+    refreshEquipButtons();
   }
 
   langBtn.addEventListener('click', () => {
+    blip(640, 0.06);
     currentLang = LANGS[(LANGS.indexOf(currentLang) + 1) % LANGS.length];
     try { localStorage.setItem('nb_lang', currentLang); } catch (e) {}
     applyTranslations();
   });
-
   applyTranslations();
 
+  // Animation de révélation au scroll
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-      }
+      if (entry.isIntersecting) entry.target.classList.add('is-visible');
     });
-  }, { threshold: 0.14 });
-
+  }, { threshold: 0.12 });
   document.querySelectorAll('.reveal-card').forEach(card => observer.observe(card));
 })();
 </script>
