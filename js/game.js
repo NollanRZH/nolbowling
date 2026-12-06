@@ -211,6 +211,7 @@
   let ballDragLastY = 0;
   let ballDragMoved = false;
   let ballScrollLocked = false;
+  let ballMenuCloseUntil = 0;
   let lastDropdownMetrics = { boxX: 22, boxY: 220, boxW: W - 44, boxH: 480, listTop: 264, listH: 420, maxScroll: 0 };
 
   // Toast succès animé
@@ -2789,6 +2790,7 @@
   }
 
   function drawPauseOverlay() {
+    hits = [];
     overlay(0.84);
     const bx = 54, by = 155, bw = W - 108, bh = 490;
     g.fillStyle = '#0c0429';
@@ -2905,6 +2907,7 @@
   }
 
   function drawChallengeOver() {
+    hits = [];
     overlay(0.9);
     const ch = CHALLENGES[activeChallengeIdx];
     txt(challengeSuccess ? 'DEFI REUSSI !' : 'DEFI ECHOUE', W / 2, 165, 22, challengeSuccess ? '#0f8' : '#f35', 'center', true);
@@ -2920,6 +2923,7 @@
   }
 
   function drawBallDropdown() {
+    hits = []; // Bloque tout clic sur le menu principal derrière la fenêtre
     overlay(0.66);
     let boxX, boxY, boxW, boxH, itemH, itemGap, cols, ballR, nameSize, badgeSize, modeTag;
     if (deviceKind === 'mobile') {
@@ -2940,8 +2944,6 @@
     g.fillRect(boxX + 3, boxY + 3, boxW - 6, 48);
     txt('BOULES (' + SKINS.length + ') • STRIKES: ' + stats.strikes, boxX + 14, boxY + 22, 7.2, '#0f8', 'left', false);
     txt(modeTag, boxX + 14, boxY + 40, 5.6, '#ff0', 'left', false);
-
-    btn(boxX + boxW - 44, boxY + 10, 34, 30, 'X', false, () => { ballMenuOpen = false; AUDIO.tone(440, 0.05); }, 9, '#f35');
 
     const listTop = boxY + 58;
     const listH = boxH - 68;
@@ -2970,18 +2972,33 @@
       const iy = listTop + rIdx * (itemH + itemGap) - ballScrollPx;
       if (iy + itemH < listTop - 10 || iy > listTop + listH + 10) continue;
 
-      btn(ix, iy, colW, itemH, '', sel, () => {
+      const hitTop = Math.max(iy, listTop);
+      const hitBot = Math.min(iy + itemH, listTop + listH);
+      const onSelectBall = () => {
         if (ballDragMoved || ballScrollLocked) return;
         if (unlocked) {
           stats.skin = i;
           saveStats();
           ballMenuOpen = false;
+          ballMenuCloseUntil = performance.now() + 280;
           AUDIO.tone(660, 0.08);
           haptic(12);
         } else {
           AUDIO.tone(160, 0.15, 'sawtooth');
         }
-      }, 7, sk.glow, !unlocked, true);
+      };
+
+      // Dessin visuel de la carte (sans pousser de hitbox non clippée)
+      const hv = mx >= ix && mx <= ix + colW && my >= hitTop && my <= hitBot;
+      g.fillStyle = !unlocked ? '#ffffff08' : (sel ? sk.glow : (hv ? '#ffffff2c' : '#ffffff12'));
+      g.fillRect(ix, iy, colW, itemH);
+      g.strokeStyle = !unlocked ? '#666' : sk.glow;
+      g.lineWidth = hv || sel ? 2.5 : 1.5;
+      g.strokeRect(ix, iy, colW, itemH);
+
+      if (hitBot > hitTop) {
+        hits.push({ x: ix, y: hitTop, w: colW, h: hitBot - hitTop, fn: onSelectBall, noTapSelect: true });
+      }
 
       const previewX = ix + 10 + ballR;
       const previewY = iy + itemH / 2;
@@ -3000,6 +3017,13 @@
       }
     }
     g.restore();
+
+    // Bouton fermer X dessiné/enregistré en dernier pour priorité maximale
+    btn(boxX + boxW - 44, boxY + 10, 34, 30, 'X', false, () => {
+      ballMenuOpen = false;
+      ballMenuCloseUntil = performance.now() + 260;
+      AUDIO.tone(440, 0.05);
+    }, 9, '#f35');
 
     if (maxScroll > 0) {
       const trackX = boxX + boxW - 11, trackY = listTop + 2, trackH = listH - 4;
@@ -3366,6 +3390,7 @@
   }
 
   function drawOver() {
+    hits = [];
     overlay(0.92);
     txt('FIN DE PARTIE', W / 2, 108, 22, '#f0f', 'center', true);
 
@@ -3425,6 +3450,7 @@
   }
 
   function drawPass() {
+    hits = [];
     overlay(0.9);
     const col = PLAYER_COLORS[cp % PLAYER_COLORS.length];
     txt('TOUR DE', W / 2, 260, 18, '#fff', 'center', false);
@@ -3547,14 +3573,25 @@
 
   cv.addEventListener('pointerdown', e => {
     AUDIO.init();
+    if (performance.now() < ballMenuCloseUntil) return;
     const [x, y] = toCanvasPos(e.clientX, e.clientY);
     mx = x; my = y; sx = x; sy = y;
     ptrDown = true; moved = false; hitBtn = false;
 
     if (st === 'menu' && ballMenuOpen) {
       const m = lastDropdownMetrics;
+      const inBox = x >= m.boxX && x <= m.boxX + m.boxW && y >= m.boxY && y <= m.boxY + m.boxH;
+      if (!inBox) {
+        ballMenuOpen = false;
+        ballMenuCloseUntil = performance.now() + 260;
+        hitBtn = true;
+        ptrDown = false;
+        AUDIO.tone(440, 0.05);
+        return;
+      }
       if (x >= m.boxX && x <= m.boxX + m.boxW && y >= m.listTop && y <= m.listTop + m.listH) {
         ballDragActive = true; ballDragLastY = y; ballDragMoved = false; ballScrollVel = 0;
+        try { cv.setPointerCapture(e.pointerId); } catch (_) {}
       }
     }
 
@@ -3563,17 +3600,22 @@
       if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) {
         hitBtn = true;
         if (!h.noTapSelect) { h.fn(); return; }
+        break; // Ne jamais traverser vers un bouton situé en dessous
       }
     }
 
+    if (st === 'menu' && ballMenuOpen) return;
+
     if (st === 'aim' && canLocalControl()) {
       swipeMode = true; swipeStartX = x; swipeStartY = y; swipeTime = performance.now();
+      try { cv.setPointerCapture(e.pointerId); } catch (_) {}
       if (aimLock === 0 && y > 450 && y < 706) {
         px = clamp(x, LL + BR + 4, LR - BR - 4);
         if (ball) ball.x = px;
       }
     } else if (st === 'roll' && canLocalControl()) {
       steerOn = true; ptrX = x;
+      try { cv.setPointerCapture(e.pointerId); } catch (_) {}
     }
   });
 
@@ -3585,7 +3627,7 @@
 
     if (ballDragActive) {
       const dy = ballDragLastY - y;
-      if (Math.abs(y - sy) > 6) { ballDragMoved = true; ballScrollLocked = true; }
+      if (Math.abs(y - sy) > 10) { ballDragMoved = true; ballScrollLocked = true; }
       ballScrollPx = clamp(ballScrollPx + dy, 0, lastDropdownMetrics.maxScroll);
       ballScrollVel = dy; ballDragLastY = y;
       return;
