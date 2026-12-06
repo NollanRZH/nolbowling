@@ -1,0 +1,104 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  background: #04010c;
+  overflow: hidden;
+  font-family: 'Press Start 2P', monospace;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#wrap {
+  position: relative;
+  height: 100dvh;
+  width: 100vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 35%, #230754 0%, #09021c 55%, #03000a 100%);
+  transition: background 0.5s ease;
+}
+
+#wrap.theme-tokyo {
+  background: radial-gradient(circle at 50% 35%, #2b063d 0%, #07021a 55%, #020008 100%);
+}
+#wrap.theme-solar {
+  background: radial-gradient(circle at 50% 35%, #4a1508 0%, #170412 55%, #080106 100%);
+}
+#wrap.theme-matrix {
+  background: radial-gradient(circle at 50% 35%, #042b16 0%, #011209 55%, #000703 100%);
+}
+
+#stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  box-shadow: 0 0 50px rgba(255, 0, 255, 0.35), 0 0 0 3px #ff00ff, 0 0 0 6px rgba(0, 255, 255, 0.28);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: box-shadow 0.4s ease;
+}
+
+#wrap.theme-tokyo canvas {
+  box-shadow: 0 0 50px rgba(255, 45, 149, 0.38), 0 0 0 3px #ff2d95, 0 0 0 6px rgba(0, 240, 255, 0.28);
+}
+#wrap.theme-solar canvas {
+  box-shadow: 0 0 50px rgba(255, 136, 0, 0.38), 0 0 0 3px #ff8800, 0 0 0 6px rgba(255, 221, 0, 0.28);
+}
+#wrap.theme-matrix canvas {
+  box-shadow: 0 0 50px rgba(0, 255, 102, 0.32), 0 0 0 3px #00ff66, 0 0 0 6px rgba(0, 255, 136, 0.22);
+}
+
+#crt {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at center, transparent 62%, rgba(0, 0, 0, 0.42) 100%),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply;
+  transition: opacity 0.25s ease;
+}
+
+#crt.crt-off {
+  opacity: 0;
+}
+
+.arcade-input {
+  display: none;
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #0b0428;
+  border-radius: 8px;
+  font-family: 'Press Start 2P', monospace;
+  text-align: center;
+  text-transform: uppercase;
+  outline: none;
+  z-index: 30;
+  user-select: text;
+  -webkit-user-select: text;
+  touch-action: manipulation;
+  padding: 0 8px;
+}
+
+.arcade-input::placeholder {
+  color: rgba(255, 255, 255, 0.32);
+}
+
+.arcade-input:focus {
+  background: #140842;
+}
