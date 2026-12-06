@@ -1,5 +1,5 @@
 /* ============================================================================
-   NolBowling 2.0 — Moteur Audio Synthwave 2.0 (Web Audio API)
+   NolBowling 2.0 : Moteur Audio Synthwave 2.0 (Web Audio API)
    Drums synthwave (kick/snare/hi-hat), basse, lead dynamique (Fever mode),
    crash de quilles réaliste, roulement continu et jingles d'arcade.
    ============================================================================ */

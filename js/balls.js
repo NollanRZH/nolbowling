@@ -1,5 +1,5 @@
 /* ============================================================================
-   NolBowling 2.0 — Rendu des 20 boules (16 originales + 4 légendaires v2.0)
+   NolBowling 2.0 : Rendu des 20 boules (16 originales + 4 légendaires v2.0)
    ============================================================================ */
 window.NB_BALLS = (() => {
   'use strict';

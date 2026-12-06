@@ -1,5 +1,5 @@
 /* ============================================================================
-   NolBowling 2.0 — Moteur Principal (Physique 60Hz, Multijoueur P2P, Défis,
+   NolBowling 2.0 : Moteur Principal (Physique 60Hz, Multijoueur P2P, Défis,
    Power-Ups, Arènes Néon, Succès, Slow-Mo, Pause & UI Complète)
    ============================================================================ */
 (() => {

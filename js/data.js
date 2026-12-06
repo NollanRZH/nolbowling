@@ -1,5 +1,5 @@
 /* ============================================================================
-   NolBowling 2.0 — Données, Thèmes, Boules, Défis, Succès & Traductions (FR/EN/ES)
+   NolBowling 2.0 : Données, Thèmes, Boules, Défis, Succès & Traductions (FR/EN/ES)
    ============================================================================ */
 window.NB_DATA = (() => {
   'use strict';
